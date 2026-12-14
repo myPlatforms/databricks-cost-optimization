@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Databricks 비용 최적화 — 공식 문서 요약 (개선 중)</title>
+<title>Databricks 비용 최적화 가이드 (기준일 2026-12-14)</title>
 <link rel="icon" type="image/png" href="https://www.databricks.com/en-website-assets/favicon-32x32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <style>
@@ -13,19 +13,26 @@
 
   body {
     font-family: 'Noto Sans KR', -apple-system, sans-serif;
-    background: #f5f5f5;
+    background: #e9e9e9;
     color: #1a1a1a;
+    overflow: hidden;
+    height: 100vh;
   }
 
   .slide {
-    width: 100vw;
-    min-height: 100vh;
-    padding: 60px 80px 80px;
+    width: 1280px;
+    height: 720px;
+    padding: 30px 56px 26px;
     display: none;
     flex-direction: column;
     background: #ffffff;
-    position: relative;
+    position: absolute;
+    left: 50%;
+    top: calc(50% - 26px);
+    transform: translate(-50%, -50%);
+    transform-origin: center center;
     overflow: hidden;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.12);
   }
   .slide.active { display: flex; }
 
@@ -33,17 +40,17 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 18px;
+    padding-bottom: 10px;
     border-bottom: 3px solid #FF3621;
-    margin-bottom: 34px;
+    margin-bottom: 16px;
   }
   .slide-header .logo {
-    font-size: 14px; font-weight: 700; color: #FF3621;
+    font-size: 12.5px; font-weight: 700; color: #FF3621;
     letter-spacing: 1px; text-transform: uppercase;
     display: flex; align-items: center; gap: 9px;
   }
   .logo .dot { width: 14px; height: 14px; background: #FF3621; border-radius: 3px; display: inline-block; }
-  .slide-header .page-num { font-size: 14px; color: #999; font-weight: 500; }
+  .slide-header .page-num { position: absolute; right: 56px; bottom: 12px; font-size: 12.5px; color: #999; font-weight: 500; }
 
   /* Title slide */
   .title-slide {
@@ -56,7 +63,7 @@
   }
   .title-slide .brand .dot { width: 22px; height: 22px; background: #FF3621; border-radius: 5px; }
   .title-slide .main-title {
-    font-size: 54px; font-weight: 900; color: #1a1a1a;
+    font-size: 52px; font-weight: 900; color: #1a1a1a;
     margin-bottom: 16px; letter-spacing: -1.5px; line-height: 1.15;
   }
   .title-slide .main-title span { color: #FF3621; }
@@ -82,34 +89,38 @@
     color: #FF6B4A; margin-bottom: 18px;
   }
   .section-divider .sd-title { font-size: 52px; font-weight: 900; letter-spacing: -1px; line-height: 1.2; }
-  .section-divider .sd-sub { font-size: 20px; font-weight: 300; color: #bbb; margin-top: 18px; max-width: 760px; }
+  .section-divider .sd-sub { font-size: 20px; font-weight: 300; color: #bbb; margin-top: 18px; max-width: 820px; line-height: 1.5; }
   .section-divider .sd-num {
     position: absolute; top: 50px; right: 80px; font-size: 130px; font-weight: 900;
     color: rgba(255,54,33,0.16); line-height: 1;
   }
 
-  .section-title { font-size: 38px; font-weight: 900; color: #1a1a1a; margin-bottom: 6px; letter-spacing: -0.5px; }
-  .section-subtitle { font-size: 19px; font-weight: 300; color: #777; margin-bottom: 30px; }
+  .section-title { font-size: 30px; font-weight: 900; color: #1a1a1a; margin-bottom: 4px; letter-spacing: -0.5px; }
+  .section-subtitle { font-size: 16.5px; font-weight: 400; color: #666; margin-bottom: 14px; }
 
-  .content-body { flex: 1; display: flex; flex-direction: column; gap: 22px; }
+  .content-body { flex: 1; min-height: 0; overflow: hidden; }
+  .fit { display: flex; flex-direction: column; gap: 12px; }
 
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; flex: 1; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .two-col.wide-left { grid-template-columns: 1.45fr 1fr; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .two-col > *, .stack > * { min-width: 0; }
   .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; flex: 1; }
   .four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 
   .card {
     background: #fafafa; border: 1px solid #e8e8e8; border-radius: 16px;
-    padding: 24px; display: flex; flex-direction: column; gap: 10px;
+    padding: 14px 18px; display: flex; flex-direction: column; gap: 6px;
   }
   .card-accent { border-left: 4px solid #FF3621; background: #FFFAF9; }
   .card-blue { border-left: 4px solid #1B6ACB; background: #FAFCFF; }
   .card-green { border-left: 4px solid #0F7B3F; background: #FAFFFC; }
   .card-orange { border-left: 4px solid #C2590A; background: #FFFCFA; }
   .card-purple { border-left: 4px solid #6B3FA0; background: #FCFAFF; }
-  .card h3 { font-size: 19px; font-weight: 700; color: #1a1a1a; }
-  .card p, .card li { font-size: 15.5px; line-height: 1.65; color: #444; }
+  .card h3 { font-size: 16px; font-weight: 700; color: #1a1a1a; }
+  .card p, .card li { font-size: 14.5px; line-height: 1.55; color: #444; }
   .card ul { padding-left: 20px; }
-  .card ul li { margin-bottom: 5px; }
+  .card ul li { margin-bottom: 3px; }
   .card .card-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #FF3621; }
   .card-label-blue { color: #1B6ACB !important; }
   .card-label-green { color: #0F7B3F !important; }
@@ -120,20 +131,21 @@
   .big-num-blue { color: #1B6ACB; }
 
   /* Flow */
-  .flow-horizontal { display: flex; align-items: center; gap: 0; justify-content: center; flex-wrap: wrap; }
-  .flow-box { background: #fff; border: 2px solid #e0e0e0; border-radius: 12px; padding: 18px 22px; text-align: center; min-width: 150px; }
-  .flow-box h4 { font-size: 15px; font-weight: 700; color: #1a1a1a; margin-bottom: 5px; }
-  .flow-box p { font-size: 13px; color: #666; line-height: 1.4; }
+  .flow-horizontal { display: flex; align-items: center; gap: 0; justify-content: center; }
+  .flow-box { background: #fff; border: 2px solid #e0e0e0; border-radius: 12px; padding: 10px 12px; text-align: center; flex: 1; min-width: 0; align-self: stretch; }
+  .flow-box .step-n { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: #FF3621; color: #fff; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+  .flow-box h4 { font-size: 15px; font-weight: 700; color: #1a1a1a; margin-bottom: 3px; }
+  .flow-box p { font-size: 13.5px; color: #555; line-height: 1.4; word-break: keep-all; }
   .flow-box.red { border-color: #FF3621; background: #FFF5F3; }
   .flow-box.blue { border-color: #1B6ACB; background: #F5F8FF; }
   .flow-box.green { border-color: #0F7B3F; background: #F3FCF6; }
   .flow-box.purple { border-color: #6B3FA0; background: #F9F5FF; }
-  .flow-arrow { font-size: 28px; color: #ccc; padding: 0 10px; font-weight: 300; }
+  .flow-arrow { font-size: 22px; color: #bbb; padding: 0 6px; font-weight: 300; }
 
   /* Table */
-  .styled-table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
-  .styled-table th { background: #FF3621; color: #fff; padding: 13px 18px; text-align: left; font-weight: 700; font-size: 14.5px; }
-  .styled-table td { padding: 12px 18px; border-bottom: 1px solid #eee; color: #333; line-height: 1.5; }
+  .styled-table { width: 100%; border-collapse: collapse; font-size: 15px; table-layout: fixed; }
+  .styled-table th { background: #FF3621; color: #fff; padding: 8px 13px; text-align: left; font-weight: 700; font-size: 14px; }
+  .styled-table td { padding: 9px 13px; border-bottom: 1px solid #eee; color: #333; line-height: 1.42; vertical-align: top; word-break: keep-all; overflow-wrap: anywhere; }
   .styled-table tr:nth-child(even) { background: #fafafa; }
   .styled-table .hl { background: #FFF0EE; font-weight: 600; color: #FF3621; }
   .styled-table td .muted { color: #999; font-size: 13px; }
@@ -141,12 +153,12 @@
   /* Highlight / insight */
   .highlight-box {
     background: #FFF5F3; border: 2px solid #FF3621; border-radius: 12px;
-    padding: 20px 28px; font-size: 17px; font-weight: 500; color: #333; line-height: 1.6; text-align: center;
+    padding: 12px 20px; font-size: 16px; font-weight: 500; color: #333; line-height: 1.5; text-align: center;
   }
   .highlight-box strong { color: #FF3621; }
-  .insight { background: #FFFBE6; border: 1px solid #FFD700; border-radius: 10px; padding: 15px 22px; font-size: 15.5px; color: #664D00; font-weight: 500; }
-  .insight::before { content: "KEY INSIGHT"; display: block; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #B8860B; margin-bottom: 6px; }
-  .note { font-size: 13px; color: #888; margin-top: 4px; }
+  .insight { background: #FFFBE6; border: 1px solid #FFD700; border-radius: 10px; padding: 10px 16px; font-size: 14.5px; color: #664D00; font-weight: 500; line-height: 1.5; }
+  .insight::before { content: "확인할 점"; display: block; font-size: 11.5px; font-weight: 800; color: #B8860B; margin-bottom: 2px; }
+  .note { font-size: 13px; color: #777; margin-top: 2px; line-height: 1.5; }
   .note a, .card a { color: #1B6ACB; text-decoration: none; }
 
   .badge { display: inline-block; padding: 3px 11px; border-radius: 100px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -155,29 +167,31 @@
   .badge-new { background: #FFE8E5; color: #FF3621; }
 
   .clean-list { list-style: none; padding: 0; }
-  .clean-list li { font-size: 17px; line-height: 1.55; padding: 7px 0 7px 24px; position: relative; color: #333; }
-  .clean-list li::before { content: ""; position: absolute; left: 0; top: 15px; width: 9px; height: 9px; border-radius: 50%; background: #FF3621; }
+  .clean-list li { font-size: 15.5px; line-height: 1.5; padding: 3px 0 3px 20px; position: relative; color: #333; }
+  .clean-list.small li { font-size: 14px; }
+  .clean-list li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: #FF3621; }
 
   /* VS block */
   .vs-block { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: stretch; flex: 1; }
   .vs-divider { font-size: 32px; font-weight: 900; color: #ddd; align-self: center; }
 
   /* Relative cost / stacked bars for TCO */
-  .tco-block { display: flex; gap: 60px; justify-content: center; align-items: flex-end; padding: 10px 0; }
-  .tco-col { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 200px; }
+  .tco-block { display: flex; gap: 36px; justify-content: center; align-items: flex-end; padding: 6px 0; }
+  .tco-col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 150px; }
   .tco-bar { width: 130px; border-radius: 8px 8px 0 0; display: flex; flex-direction: column; justify-content: flex-end; }
-  .tco-seg { color: #fff; font-weight: 700; font-size: 14px; text-align: center; padding: 8px 0; }
+  .tco-seg { color: #fff; font-weight: 700; font-size: 13px; text-align: center; padding: 8px 0; display: flex; align-items: center; justify-content: center; }
   .tco-seg.vm { background: #9aa0a6; }
   .tco-seg.dbu { background: #FF3621; border-radius: 8px 8px 0 0; }
   .tco-total { font-size: 26px; font-weight: 900; color: #1a1a1a; }
   .tco-label { font-size: 16px; font-weight: 700; color: #555; }
 
   /* Checklist grid */
-  .check-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .check-cat { background: #fafafa; border: 1px solid #e8e8e8; border-radius: 14px; padding: 20px; }
-  .check-cat h4 { font-size: 15px; font-weight: 800; color: #FF3621; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #FFE0DA; }
+  .check-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .check-grid.four { grid-template-columns: repeat(4, 1fr); }
+  .check-cat { background: #fafafa; border: 1px solid #e8e8e8; border-radius: 14px; padding: 14px 16px; }
+  .check-cat h4 { font-size: 16px; font-weight: 800; color: #FF3621; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid #FFE0DA; }
   .check-cat ul { list-style: none; padding: 0; }
-  .check-cat li { font-size: 14px; line-height: 1.5; padding: 4px 0 4px 22px; position: relative; color: #444; }
+  .check-cat li { font-size: 15px; line-height: 1.45; padding: 4px 0 4px 22px; position: relative; color: #444; }
   .check-cat li::before { content: "\2713"; position: absolute; left: 0; color: #0F7B3F; font-weight: 800; }
 
   /* Maturity journey */
@@ -191,11 +205,13 @@
 
   /* Print */
   @media print {
-    body { background: #fff; }
-    .slide { display: flex !important; page-break-after: always; page-break-inside: avoid; min-height: 100vh; padding: 40px 60px; position: relative; overflow: hidden; }
+    @page { size: 1280px 720px; margin: 0; }
+    body { background: #fff; overflow: visible; height: auto; }
+    .slide { display: flex !important; position: relative; left: auto; top: auto; transform: none !important; box-shadow: none; page-break-after: always; break-after: page; page-break-inside: avoid; }
     .slide:last-of-type { page-break-after: auto; }
     .nav-bar, .toc-toggle, .toc-sidebar { display: none !important; }
     .slide::after { position: absolute; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
   /* Navigation */
@@ -226,19 +242,41 @@
   .tool-btn:hover { background: #E02E1A; }
   .toc-item.ext::after { content: " ↗"; }
   @media print { .tool-btn { display: none !important; } }
-  .src { font-size: 13px; color: #888; margin-top: auto; padding-top: 14px; }
+  .src { font-size: 12px; color: #888; margin-top: auto; padding-top: 8px; line-height: 1.5; }
   .src a { color: #1B6ACB; text-decoration: none; }
   .p-num { font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #FF3621; }
   .link-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 14px; }
   .link-list li { font-size: 17px; }
   .link-list a { color: #1B6ACB; text-decoration: none; font-weight: 600; }
   .link-list .desc { display: block; font-size: 14px; color: #777; font-weight: 400; margin-top: 2px; }
+
+  /* Guide additions */
+  .card-label-orange { color: #C2590A !important; }
+  .styled-table code, .card code, .clean-list code, .note code, .insight code, .flow-box code, .check-cat code { font-family: Menlo, Consolas, monospace; font-size: 0.9em; background: #f3f3f3; padding: 0 4px; border-radius: 4px; word-break: break-all; }
+  .styled-table.compact { font-size: 14px; }
+  .styled-table.compact td { padding: 6px 11px; }
+  .styled-table.compact th { padding: 6px 11px; }
+  .styled-table.mini { font-size: 13px; }
+  .styled-table b { color: #1a1a1a; }
+  .card .styled-table { margin: 4px 0; }
+  .code-title { font-size: 14px; font-weight: 700; color: #1a1a1a; }
+  pre.code { background: #1f2329; color: #e8e8e8; border-radius: 10px; padding: 14px 16px; font-family: Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre; overflow: hidden; }
+  .formula { background: #FFF5F3; border: 2px solid #FF3621; border-radius: 12px; padding: 14px 16px; font-size: 16px; font-weight: 700; color: #1a1a1a; line-height: 1.5; text-align: center; }
+  .title-slide .meta2 { font-size: 15px; color: #999; margin-top: 8px; }
+  .sd-page { position: absolute; bottom: 24px; right: 56px; font-size: 13px; color: #888; }
+  .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .ref-col h4 { font-size: 15px; font-weight: 800; color: #FF3621; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 2px solid #FFE0DA; }
+  .ref-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  .ref-list li { font-size: 14.5px; line-height: 1.35; }
+  .ref-list a { color: #1B6ACB; text-decoration: none; font-weight: 600; }
+  .ref-list .az a { font-weight: 500; font-size: 12px; color: #6B3FA0; border: 1px solid #D4C4F0; border-radius: 4px; padding: 0 5px; margin-left: 4px; }
+  .ref-list .desc { display: block; font-size: 12.5px; color: #777; font-weight: 400; }
 </style>
 </head>
 <body>
 
 <!-- TOC Sidebar -->
-<button class="tool-btn" onclick="goToSlide(9)" title="SQL Warehouse 가격 시뮬레이터">&#128295; 참고 툴</button>
+<button class="tool-btn" onclick="goToSlide(38)" title="SQL Warehouse 가격 시뮬레이터">&#128295; 참고 툴</button>
 <button class="toc-toggle" onclick="toggleTOC()">&#9776; 목차</button>
 <div class="toc-sidebar" id="tocSidebar">
   <div class="toc-header">
@@ -247,227 +285,177 @@
   </div>
   <div class="toc-list" id="tocList">
     <a class="toc-item active" onclick="goToSlide(1)">표지</a>
-    <a class="toc-item" onclick="goToSlide(2)">이 페이지에 대해</a>
-    <div class="toc-group">공식 문서 요약</div>
-    <a class="toc-item" onclick="goToSlide(3)">비용 최적화 4원칙</a>
-    <a class="toc-item" onclick="goToSlide(4)">① 최적 리소스 — 엔진 선택</a>
-    <a class="toc-item" onclick="goToSlide(5)">① 최적 리소스 — Serverless·인스턴스·사이징</a>
-    <a class="toc-item" onclick="goToSlide(6)">② 리소스 동적 할당</a>
-    <a class="toc-item" onclick="goToSlide(7)">③ 비용 모니터링·통제</a>
-    <a class="toc-item" onclick="goToSlide(8)">④ 비용 효율적 워크로드 설계</a>
+    <a class="toc-item" onclick="goToSlide(2)">가이드 구성</a>
+    <div class="toc-group">Part 1 · 비용의 이해</div>
+    <a class="toc-item" onclick="goToSlide(3)">Part 1 비용의 이해</a>
+    <a class="toc-item" onclick="goToSlide(4)">비용 최적화 4원칙</a>
+    <a class="toc-item" onclick="goToSlide(5)">비용 구성</a>
+    <a class="toc-item" onclick="goToSlide(6)">DBU 결정 요소</a>
+    <a class="toc-item" onclick="goToSlide(7)">서버리스와 클래식 비교</a>
+    <a class="toc-item" onclick="goToSlide(8)">워크로드별 컴퓨트 선택</a>
+    <div class="toc-group">Part 2 · 비용 가시성과 관리</div>
+    <a class="toc-item" onclick="goToSlide(9)">Part 2 비용 가시성과 관리</a>
+    <a class="toc-item" onclick="goToSlide(10)">비용 관련 시스템 테이블</a>
+    <a class="toc-item" onclick="goToSlide(11)">시스템 테이블로 비용 계산</a>
+    <a class="toc-item" onclick="goToSlide(12)">태그와 서버리스 사용량 정책</a>
+    <a class="toc-item" onclick="goToSlide(13)">예산과 알림</a>
+    <a class="toc-item" onclick="goToSlide(14)">Governance Hub와 사용량 대시보드</a>
+    <a class="toc-item" onclick="goToSlide(15)">참고 문서: Part 1 · 2</a>
+    <div class="toc-group">Part 3 · 컴퓨트 최적화</div>
+    <a class="toc-item" onclick="goToSlide(16)">Part 3 컴퓨트 최적화</a>
+    <a class="toc-item" onclick="goToSlide(17)">Job compute와 All-purpose</a>
+    <a class="toc-item" onclick="goToSlide(18)">Photon 적용 판단</a>
+    <a class="toc-item" onclick="goToSlide(19)">서버리스 성능 모드</a>
+    <a class="toc-item" onclick="goToSlide(20)">인스턴스 풀</a>
+    <a class="toc-item" onclick="goToSlide(21)">잡 큐잉과 풀 연계</a>
+    <a class="toc-item" onclick="goToSlide(22)">오토스케일링과 자동 종료</a>
+    <a class="toc-item" onclick="goToSlide(23)">스팟과 인스턴스 유형</a>
+    <a class="toc-item" onclick="goToSlide(24)">클러스터 사이징</a>
+    <a class="toc-item" onclick="goToSlide(25)">SQL 웨어하우스 유형과 사이징</a>
+    <a class="toc-item" onclick="goToSlide(26)">연속 실행과 지출 보호 장치</a>
+    <a class="toc-item" onclick="goToSlide(27)">참고 문서: Part 3</a>
+    <div class="toc-group">Part 4 · 성능 최적화와 비용</div>
+    <a class="toc-item" onclick="goToSlide(28)">Part 4 성능 최적화와 비용</a>
+    <a class="toc-item" onclick="goToSlide(29)">총비용 = 시간당 비용 × 실행 시간</a>
+    <a class="toc-item" onclick="goToSlide(30)">파일 레이아웃: 관리형 테이블과 Liquid Clustering</a>
+    <a class="toc-item" onclick="goToSlide(31)">Delta 유지 관리와 캐시</a>
+    <a class="toc-item" onclick="goToSlide(32)">코드 최적화</a>
+    <div class="toc-group">Part 5 · 거버넌스와 실행</div>
+    <a class="toc-item" onclick="goToSlide(33)">Part 5 거버넌스와 실행</a>
+    <a class="toc-item" onclick="goToSlide(34)">컴퓨트 정책</a>
+    <a class="toc-item" onclick="goToSlide(35)">비용 최적화 체크리스트</a>
+    <a class="toc-item" onclick="goToSlide(36)">비용 관리 성숙도 4단계</a>
+    <a class="toc-item" onclick="goToSlide(37)">참고 문서: Part 4 · 5</a>
     <div class="toc-group">참고 툴</div>
-    <a class="toc-item" onclick="goToSlide(9)">SQL Warehouse 가격 시뮬레이터</a>
+    <a class="toc-item" onclick="goToSlide(38)">SQL Warehouse 가격 시뮬레이터</a>
     <a class="toc-item ext" href="https://github.com/myPlatforms/databricks-cost-optimization/tree/main/tools/sql-warehouse-price-simulator" target="_blank">GitHub에서 노트북 열기</a>
-    <a class="toc-item" onclick="goToSlide(10)">원문 링크</a>
   </div>
 </div>
 
-<!-- ================= SLIDE 1: 표지 ================= -->
-<div id="slide-1" class="slide active title-slide">
-  <div class="brand"><span class="dot"></span>DATABRICKS</div>
-  <div class="main-title">Databricks <span>비용 최적화</span></div>
-  <div class="subtitle">공식 문서 요약 · 상세 가이드는 개선 중입니다</div>
-  <div class="meta">기준: Databricks 공식 문서 (2026-10-01 확인)</div>
-  <div class="tag-row">
-    <span class="tag tag-orange">개선 중</span>
-    <span class="tag tag-blue">공식 문서 요약</span>
-    <span class="tag tag-green">참고 툴 포함</span>
-  </div>
+<!-- ===== 1: 표지 ===== -->
+<div id="slide-1" class="slide title-slide active">
+<div class="brand"><span class="dot"></span>DATABRICKS</div>
+<div class="main-title">Databricks <span>비용 최적화</span> 가이드</div>
+<div class="subtitle">비용 구조 이해 · 비용 가시성 · 컴퓨트와 성능 최적화 · 거버넌스</div>
+<div class="meta">기준일: 2026-12-14 · 공식 문서 기반으로 작성된 한국어 버전</div>
+<div class="meta2">AWS · Azure 공통 내용 중심, 클라우드별로 다른 부분은 나누어 표기</div>
 </div>
-<!-- ================= SLIDE 2: 이 페이지에 대해 ================= -->
-<div id="slide-2" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Databricks 비용 최적화</div><div class="page-num">02</div></div>
-  <div class="section-title">이 페이지에 대해</div>
-  <div class="section-subtitle">상세 가이드를 보강하는 동안, 공식 문서의 핵심을 한국어로 요약해 둡니다</div>
-  <div class="content-body">
-    <div class="wip-banner">상세 가이드는 내용을 보강하고 있습니다. 준비가 끝나면 이 주소에서 교체해 공개합니다.</div>
-    <div class="two-col">
-      <div class="card card-accent">
-        <div class="card-label">지금 볼 수 있는 것</div>
-        <ul>
-          <li>Databricks 공식 <strong>비용 최적화 4원칙</strong>과 원칙별 실천 방법 요약</li>
-          <li>참고 툴: <strong>SQL Warehouse 가격 시뮬레이터</strong> 노트북</li>
-        </ul>
-      </div>
-      <div class="card card-blue">
-        <div class="card-label card-label-blue">읽을 때 참고</div>
-        <ul>
-          <li>이 요약은 공식 문서를 옮겨 정리한 <strong>비공식 한국어 요약</strong>입니다. 정확한 내용은 원문을 확인하세요</li>
-          <li>제품명·기능명은 원문 표기를 따릅니다</li>
-        </ul>
-      </div>
-    </div>
-    <ul class="link-list">
-      <li><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/" target="_blank">Cost optimization for Databricks</a><span class="desc">비용 최적화 원칙 (Lakehouse architecture · Well-architected)</span></li>
-      <li><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices" target="_blank">Best practices for cost optimization</a><span class="desc">원칙별 실천 방법</span></li>
-    </ul>
-  </div>
-</div>
-<!-- ================= SLIDE 3: 비용 최적화 4원칙 ================= -->
-<div id="slide-3" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Databricks 비용 최적화</div><div class="page-num">03</div></div>
-  <div class="section-title">비용 최적화 4원칙</div>
-  <div class="section-subtitle">주어진 예산으로 최대 가치를 — 비용 효율은 비즈니스 목표와 ROI에서 출발합니다</div>
-  <div class="content-body">
-    <div class="four-col">
-      <div class="card card-accent"><div class="p-num">01</div><h3>최적 리소스 선택</h3><p>비즈니스 목표와 워크로드 성능에 맞는 리소스를 고릅니다. 새 워크로드는 배포 옵션을 비교해 <strong>가격 대비 성능</strong>이 가장 좋은 것을 선택합니다.</p></div>
-      <div class="card card-blue"><div class="p-num" style="color:#1B6ACB">02</div><h3>리소스 동적 할당</h3><p>성능 요구에 맞춰 할당하고 해제합니다. <strong>유휴·저활용 리소스</strong>는 찾아서 재구성·통합하거나 끕니다.</p></div>
-      <div class="card card-green"><div class="p-num" style="color:#0F7B3F">03</div><h3>비용 모니터링·통제</h3><p>비용 = 소비량 × 단가. 리소스별로 모니터링해 기준선을 만들고, 워크로드 소유자에게 비용을 배분해 <strong>ROI</strong>를 측정합니다.</p></div>
-      <div class="card card-purple"><div class="p-num" style="color:#6B3FA0">04</div><h3>비용 효율적 워크로드 설계</h3><p>사용량·성능 지표로 시작 규모를 정하고 <strong>오토스케일링</strong>을 씁니다. 변동이 큰 워크로드는 작은 인스턴스로, scale-up보다 <strong>scale-out</strong>을 우선합니다.</p></div>
-    </div>
-    <div class="highlight-box">네 원칙은 한 번으로 끝나지 않습니다 — 규모 확대·신규 프로젝트·비용 급증 때마다 <strong>다시 점검하는 지속적 과정</strong>입니다</div>
-  </div>
-  <div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/" target="_blank">Cost optimization for Databricks</a></div>
-</div>
-<!-- ================= SLIDE 4: ① 최적 리소스 — 엔진 선택 ================= -->
-<div id="slide-4" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Databricks 비용 최적화</div><div class="page-num">04</div></div>
-  <div class="section-title">① 최적 리소스 선택 — 워크로드에 맞는 엔진</div>
-  <div class="section-subtitle">같은 작업도 어떤 컴퓨트에서 돌리느냐에 따라 비용이 크게 달라집니다</div>
-  <div class="content-body">
-    <div class="three-col">
-      <div class="card card-accent"><h3>Delta Lake</h3><p>Parquet·ORC·JSON보다 빠른 성능 최적화 형식. Job compute라면 실행 시간 단축이 곧 비용 절감입니다.</p></div>
-      <div class="card card-accent"><h3>Job compute</h3><p>비대화형 작업은 All-purpose보다 <strong>훨씬 저렴</strong>합니다. 멀티태스크 잡은 태스크 간 컴퓨트를 재사용해 기동 시간이 한 번만 듭니다.</p></div>
-      <div class="card card-accent"><h3>SQL Warehouse</h3><p>대화형 SQL에 가장 비용 효율적인 엔진. <strong>Photon 기본</strong>, Serverless는 IWM(intelligent workload management)으로 대량 쿼리를 빠르게 처리합니다.</p></div>
-      <div class="card card-blue"><h3>최신 런타임</h3><p>정기 릴리스마다 성능이 개선되고, 효율이 좋아진 만큼 비용이 줄어드는 경우가 많습니다.</p></div>
-      <div class="card card-blue"><h3>GPU는 필요한 곳에만</h3><p>GPU 가속 라이브러리를 쓰는 워크로드가 아니면 이득이 없습니다. 관리자가 GPU 인스턴스를 제한할 수 있습니다.</p></div>
-      <div class="card card-blue"><h3>Photon 평가</h3><p>코드 수정 없이 켜는 벡터화 엔진. 정기 잡은 <strong>더 빠른지뿐 아니라 더 싼지</strong>도 확인합니다.</p></div>
-    </div>
-  </div>
-  <div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices" target="_blank">Best practices for cost optimization — 1. Choose optimal resources</a></div>
-</div>
-<!-- ================= SLIDE 5: ① 최적 리소스 — Serverless·인스턴스·사이징 ================= -->
-<div id="slide-5" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Databricks 비용 최적화</div><div class="page-num">05</div></div>
-  <div class="section-title">① 최적 리소스 선택 — Serverless · 인스턴스 · 사이징</div>
-  <div class="section-subtitle">기동이 빠르면 유휴 시간에 과감히 끌 수 있습니다</div>
-  <div class="content-body">
-    <div class="two-col">
-      <div style="display:flex;flex-direction:column;gap:16px;">
-        <div class="card card-accent">
-          <div class="card-label">Serverless · BI</div>
-          <p>Non-serverless SQL Warehouse는 기동에 수 분이 걸려 유휴 시간에도 켜 두는 경우가 많습니다. Serverless는 <strong>수 초 안에 기동·확장</strong>하므로 즉시 응답과 유휴 종료를 함께 얻고, 축소도 더 일찍 합니다.</p>
-        </div>
-        <div class="card card-accent">
-          <div class="card-label">Serverless · Model Serving</div>
-          <p>요청량 변화에 맞춰 자동으로 확장·축소해 인프라 비용을 줄이면서 지연 시간을 유지합니다.</p>
-        </div>
-        <div class="insight">최신 세대 인스턴스(예: Graviton)는 대부분 가격 대비 성능이 더 좋습니다. 컴퓨트 정책으로 T-shirt 사이즈(Small·Medium·Large)를 표준화하세요.</div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:16px;">
-        <table class="styled-table compact">
-          <tr><th>인스턴스 패밀리</th><th>맞는 워크로드</th></tr>
-          <tr><td>Memory optimized</td><td>ML, 셔플·스필이 많은 작업</td></tr>
-          <tr><td>Compute optimized</td><td>Structured Streaming, OPTIMIZE·VACUUM</td></tr>
-          <tr><td>Storage optimized</td><td>캐싱이 유리한 애드혹·대화형 분석</td></tr>
-          <tr><td>GPU optimized</td><td>특정 ML·DL</td></tr>
-          <tr><td>General purpose</td><td>특별한 요구가 없을 때</td></tr>
-        </table>
-        <table class="styled-table compact">
-          <tr><th>배포 시 사이징 표준</th><th>시작점</th></tr>
-          <tr><td>개발·테스트</td><td>싱글 노드 또는 워커 2~4 + 오토스케일</td></tr>
-          <tr><td>배치 ETL</td><td>워커 8~16, 메모리 최적화 + 오토스케일</td></tr>
-          <tr><td>스트리밍</td><td>워커 4~8 + 오토스케일</td></tr>
-          <tr><td>SQL Warehouse</td><td>Small / Medium부터, 동시 사용자·쿼리 복잡도로 조정</td></tr>
-        </table>
-      </div>
-    </div>
-  </div>
-  <div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices" target="_blank">Best practices for cost optimization — 1. Choose optimal resources</a></div>
-</div>
-<!-- ================= SLIDE 6: ② 리소스 동적 할당 ================= -->
-<div id="slide-6" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Databricks 비용 최적화</div><div class="page-num">06</div></div>
-  <div class="section-title">② 리소스 동적 할당</div>
-  <div class="section-subtitle">쓰는 만큼만 켜고, 안 쓰면 끈다</div>
-  <div class="content-body">
-    <div class="two-col">
-      <div class="card card-blue"><h3>오토스케일링</h3><p>계산량이 많은 구간에만 워커를 늘리고 끝나면 줄입니다. 고정 크기보다 전체 비용이 낮아집니다.</p><p class="note">Structured Streaming은 축소에 제약이 있어 <strong>Lakeflow pipelines의 enhanced autoscaling</strong>을 권장합니다.</p></div>
-      <div class="card card-blue"><h3>Auto termination</h3><p>모든 대화형 컴퓨트에 유휴 종료를 설정합니다. 업무 시간에만 쓴다면 아침에 스케줄로 재기동하고 <strong>CACHE SELECT</strong>로 데이터를 미리 올려 둡니다.</p></div>
-      <div class="card card-blue"><h3>Pool</h3><p>기동이 너무 길면 유휴 인스턴스 풀을 씁니다. 풀에서 대기하는 인스턴스에는 <strong>DBU가 청구되지 않지만</strong>, 클라우드 인스턴스 비용은 발생합니다.</p></div>
-      <div class="card card-blue"><h3>컴퓨트 정책</h3><ul><li>오토스케일 + 최소 워커 수</li><li>합리적인 auto termination (예: 1시간)</li><li>비용 효율적인 인스턴스만 허용</li><li>스팟 인스턴스 전략 적용</li></ul></div>
-    </div>
-  </div>
-  <div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices" target="_blank">Best practices for cost optimization — 2. Dynamically allocate resources</a></div>
-</div>
-<!-- ================= SLIDE 7: ③ 비용 모니터링·통제 ================= -->
-<div id="slide-7" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Databricks 비용 최적화</div><div class="page-num">07</div></div>
-  <div class="section-title">③ 비용 모니터링·통제</div>
-  <div class="section-subtitle">설정(Setup) → 모니터링(Monitoring) → 관리(Management)</div>
-  <div class="content-body">
-    <div class="three-col">
-      <div class="card card-green"><div class="card-label card-label-green">Setup</div><h3>태깅은 처음부터</h3><ul><li>최소 <strong>Business Units · Projects</strong>, 필요하면 <strong>Environment</strong></li><li>워크스페이스·클러스터·SQL Warehouse·풀에 태그 → 사용 로그와 클라우드 리소스로 전파</li><li>태그는 <strong>과거 사용분에 소급할 수 없어</strong> 처음에 넉넉히 설계</li></ul></div>
-      <div class="card card-green"><div class="card-label card-label-green">Monitoring</div><h3>예산과 가시성</h3><ul><li>Budgets + 이메일 알림, <strong>usage policy</strong>로 Serverless 사용량 귀속</li><li>계정 콘솔 비용 관리 AI/BI 대시보드</li><li><code>system.billing.usage</code> 시스템 테이블</li><li>OpenSharing egress 비용 모니터링</li><li>Account REST API로 사용량 CSV 다운로드</li></ul></div>
-      <div class="card card-green"><div class="card-label card-label-green">Management</div><h3>조직 차원의 관리</h3><ul><li>태그를 적용·정리하는 housekeeping 잡 (변경은 감사 로그로)</li><li>정기 비용 감사, 월간 비용 리포트 공유</li><li>팀별 비용 영향 교육</li><li>컴퓨트 정책으로 유형·크기 통제</li></ul></div>
-    </div>
-    <div class="highlight-box">총비용 = <strong>DBU + VM · 디스크 · 네트워크</strong> — 단, Serverless는 VM 비용이 이미 DBU에 포함됩니다</div>
-  </div>
-  <div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices" target="_blank">Best practices for cost optimization — 3. Monitor and control cost</a></div>
-</div>
-<!-- ================= SLIDE 8: ④ 비용 효율적 워크로드 설계 ================= -->
-<div id="slide-8" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Databricks 비용 최적화</div><div class="page-num">08</div></div>
-  <div class="section-title">④ 비용 효율적 워크로드 설계</div>
-  <div class="section-subtitle">요구사항이 실제로 요구하는 만큼만</div>
-  <div class="content-body">
-    <div class="two-col">
-      <div class="card card-purple"><div class="card-label card-label-purple">Streaming</div><h3>상시 실행 vs 트리거 실행</h3><p>실시간 수집이라도 분석에 필요한 신선도가 몇 시간·하루 단위라면, 하루 몇 번 실행으로 충분합니다. 24시간 켜 둘 이유가 없습니다.</p><p>저지연이 필요 없는 증분 작업은 Structured Streaming의 <strong>AvailableNow 트리거</strong>(증분 배치)를 권장합니다.</p></div>
-      <div class="card card-purple"><div class="card-label card-label-purple">Spot</div><h3>온디맨드 vs 스팟</h3><p>스팟은 클라우드의 여유 자원을 싸게 쓰는 방식입니다. <strong>첫 인스턴스(드라이버)는 항상 온디맨드</strong>로 두고, 스팟 회수로 조금 늦어져도 괜찮은 워크로드에 씁니다.</p><p><strong>Fleet 인스턴스 타입</strong>을 쓰면 가격과 가용성이 가장 좋은 물리 인스턴스를 Databricks가 골라 줍니다.</p></div>
-    </div>
-  </div>
-  <div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices" target="_blank">Best practices for cost optimization — 4. Design cost-effective workloads</a></div>
-</div>
-<!-- ================= SLIDE 9: SQL Warehouse 가격 시뮬레이터 ================= -->
-<div id="slide-9" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Databricks 비용 최적화</div><div class="page-num">09</div></div>
-  <div class="section-title">참고 툴 · SQL Warehouse 가격 시뮬레이터</div>
-  <div class="section-subtitle">"DBU 단가만 보면 Classic이 싸다"는 착시 — 클라우드 인프라 비용까지 더해서 비교합니다</div>
-  <div class="content-body">
-    <div class="two-col">
-      <div>
-        <div class="tco-block">
-          <div class="tco-col"><div class="tco-total">$13.38</div><div class="tco-bar"><div class="tco-seg dbu" style="height:178px;">DBU 8.88</div><div class="tco-seg vm" style="height:90px;">AWS 4.50</div></div><div class="tco-label">Pro · 온디맨드</div></div>
-          <div class="tco-col"><div class="tco-total">$11.35</div><div class="tco-bar"><div class="tco-seg dbu" style="height:178px;">DBU 8.88</div><div class="tco-seg vm" style="height:49px;">AWS 2.47</div></div><div class="tco-label">Pro · 스팟</div></div>
-          <div class="tco-col"><div class="tco-total">$11.40</div><div class="tco-bar"><div class="tco-seg dbu" style="height:228px;">DBU 11.40</div></div><div class="tco-label">Serverless</div></div>
-        </div>
-        <p class="note" style="text-align:center;">Small · 1시간 · 클러스터 1개 · AWS 서울 list price (2026-10-01) · AWS = EC2 + EBS</p>
-      </div>
-      <div class="card card-accent">
-        <div class="card-label">노트북으로 직접 계산</div>
-        <ul>
-          <li>Classic / Pro / Serverless 비용을 <strong>Databricks(DBU)</strong>와 <strong>클라우드 인프라(VM + 디스크)</strong>로 나눠 비교</li>
-          <li><strong>AWS 서울 · Azure Korea Central</strong> 지원 (워크스페이스로 자동 판별). Azure는 스팟이 없어 Pro가 Serverless보다 약 17% 높습니다</li>
-          <li>단가는 <code>system.billing.list_prices</code>와 클라우드 공개 가격 API에서 실시간 조회 (폐쇄망이면 내장 점검값)</li>
-          <li><code>system.billing.usage</code>로 기존 웨어하우스의 실제 비용과 전환 시 비용 비교</li>
-        </ul>
-        <p style="margin-top:6px;"><a href="https://github.com/myPlatforms/databricks-cost-optimization/tree/main/tools/sql-warehouse-price-simulator" target="_blank"><strong>GitHub에서 노트북 보기 →</strong></a></p>
-        <p class="note">참고용 툴입니다. 견적·청구 금액을 보장하지 않으며 계약 단가·약정 할인은 반영하지 않습니다.</p>
-      </div>
-    </div>
-  </div>
-</div>
-<!-- ================= SLIDE 10: 원문 링크 ================= -->
-<div id="slide-10" class="slide title-slide">
-  <div class="brand"><span class="dot"></span>DATABRICKS</div>
-  <div class="main-title">원문에서 <span>더 보기</span></div>
-  <div class="subtitle">상세 가이드는 준비가 끝나는 대로 이 주소에서 공개합니다</div>
-  <ul class="link-list" style="text-align:left;">
-    <li><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/" target="_blank">Cost optimization for Databricks</a></li>
-    <li><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices" target="_blank">Best practices for cost optimization</a></li>
-    <li><a href="https://github.com/myPlatforms/databricks-cost-optimization/tree/main/tools/sql-warehouse-price-simulator" target="_blank">SQL Warehouse 가격 시뮬레이터 (참고 툴)</a></li>
-  </ul>
-</div>
+<!-- ===== 2: 가이드 구성 ===== -->
+<div id="slide-2" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Databricks 비용 최적화 가이드</div><div class="page-num">02 / 38</div></div><div class="section-title">가이드 구성</div><div class="section-subtitle">5개 Part와 참고 툴 · 각 장 아래에 근거 문서를 붙였습니다</div><div class="content-body"><div class="fit"><table class="styled-table "><colgroup><col style="width:8%"><col style="width:20%"><col style="width:72%"></colgroup><tr><th>Part</th><th>주제</th><th>주요 내용</th></tr><tr><td>1</td><td>비용의 이해</td><td>비용 최적화 4원칙, 비용 구성(DBU + 클라우드 인프라), DBU 결정 요소, 서버리스와 클래식 비교</td></tr><tr><td>2</td><td>비용 가시성과 관리</td><td>시스템 테이블, 비용 계산 쿼리, 태그와 서버리스 사용량 정책, 예산, Governance Hub와 사용량 대시보드</td></tr><tr><td>3</td><td>컴퓨트 최적화</td><td>Job compute, Photon, 서버리스 성능 모드, 인스턴스 풀, 오토스케일링·자동 종료, 스팟·사이징, SQL 웨어하우스, 지출 보호 장치</td></tr><tr><td>4</td><td>성능 최적화와 비용</td><td>총비용 = 시간당 비용 × 실행 시간, 관리형 테이블·예측 최적화·Liquid Clustering, Delta 유지 관리, 코드 최적화</td></tr><tr><td>5</td><td>거버넌스와 실행</td><td>컴퓨트 정책, 비용 최적화 체크리스트, 비용 관리 성숙도 4단계</td></tr></table><ul class="clean-list"><li>기능 상태(GA · Public Preview · Beta)와 수치는 기준일에 공식 문서에서 확인한 표기를 따릅니다</li><li>단가는 클라우드 · 리전 · Edition · 계약에 따라 다르므로 금액 대신 <a href="https://www.databricks.com/product/pricing" target="_blank">공식 가격 페이지</a>를 참고합니다</li><li>본문 링크는 AWS 문서이며, 같은 내용의 Azure 문서는 각 Part 끝 참고 문서 장에 함께 실었습니다</li></ul></div></div></div>
+<!-- ===== 3: Part 1 비용의 이해 ===== -->
+<div id="slide-3" class="slide section-divider"><div class="sd-num">01</div><div class="kicker">Part 1</div><div class="sd-title">비용의 이해</div><div class="sd-sub">무엇에 비용이 드는지, DBU는 어떻게 정해지는지, 서버리스와 클래식은 무엇이 다른지</div><div class="sd-page">03</div></div>
+<!-- ===== 4: 비용 최적화 4원칙 ===== -->
+<div id="slide-4" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 1 · 비용의 이해</div><div class="page-num">04 / 38</div></div><div class="section-title">비용 최적화 4원칙</div><div class="section-subtitle">Well-Architected Lakehouse의 비용 최적화 원칙과 이 가이드의 대응 Part</div><div class="content-body"><div class="fit"><table class="styled-table "><colgroup><col style="width:24%"><col style="width:60%"><col style="width:16%"></colgroup><tr><th>원칙</th><th>핵심 실천</th><th>가이드</th></tr><tr><td><b>1. 최적 리소스 선택</b></td><td>Delta Lake, Job compute, SQL 웨어하우스, 최신 런타임, 서버리스, 알맞은 인스턴스 유형·크기, Photon 평가</td><td>Part 1 · 3 · 4</td></tr><tr><td><b>2. 리소스 동적 할당</b></td><td>오토스케일링, 자동 종료, 인스턴스 풀, 컴퓨트 정책</td><td>Part 3 · 5</td></tr><tr><td><b>3. 비용 모니터링·통제</b></td><td>태그 체계, 예산과 알림, 사용량 대시보드, 시스템 테이블, 정기 비용 점검과 교육</td><td>Part 2</td></tr><tr><td><b>4. 비용 효율적 워크로드 설계</b></td><td>상시 실행과 트리거 실행의 균형(AvailableNow), 온디맨드와 스팟의 균형</td><td>Part 3</td></tr></table><div class="highlight-box">비용 최적화는 한 번으로 끝나지 않습니다. 규모 확대 · 신규 프로젝트 · 예상치 못한 비용 급증 때마다 <strong>전략을 다시 점검하는 지속적인 과정</strong>입니다</div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/" target="_blank">Cost optimization for Databricks</a> · <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices" target="_blank">Best practices for cost optimization</a></div></div>
+<!-- ===== 5: 비용 구성 ===== -->
+<div id="slide-5" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 1 · 비용의 이해</div><div class="page-num">05 / 38</div></div><div class="section-title">비용 구성: DBU + 클라우드 인프라</div><div class="section-subtitle">클래식은 두 청구서로 나뉘고, 서버리스는 VM 비용이 DBU에 포함됩니다</div><div class="content-body"><div class="fit"><div class="two-col wide-left"><table class="styled-table "><colgroup><col style="width:24%"><col style="width:38%"><col style="width:38%"></colgroup><tr><th>비용 항목</th><th>클래식 컴퓨트</th><th>서버리스 컴퓨트</th></tr><tr><td><b>Databricks 사용료</b></td><td>DBU 소비량 × SKU별 DBU 단가</td><td>DBU 소비량 × SKU별 DBU 단가</td></tr><tr><td><b>가상 머신 · 디스크 · 관련 네트워크</b></td><td>고객 클라우드 계정에서 별도 청구</td><td>VM 비용은 DBU에 포함</td></tr><tr><td><b>데이터 저장</b></td><td>객체 스토리지(S3 · ADLS 등) 요금</td><td>객체 스토리지 요금</td></tr></table><div class="stack"><div class="card card-accent"><div class="card-label">과금 방식</div><ul><li>사용한 만큼 내는 pay-as-you-go, 초기 비용 없음</li><li>사용한 제품에 대해 <b>초 단위</b>로 과금</li><li>약정 사용(committed-use) 할인은 계약으로 적용</li></ul></div><div class="card card-blue"><div class="card-label card-label-blue">비교할 때 주의</div><ul><li>클래식의 DBU 단가만 보고 비교하면 VM · 디스크 비용이 빠집니다</li><li>같은 작업의 <b>전체 비용(DBU + 인프라)</b>으로 비교합니다</li></ul></div></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices#setup-tagging-for-cost-attribution" target="_blank">Best practices: Setup tagging</a> · <a href="https://www.databricks.com/product/pricing" target="_blank">Databricks pricing</a></div></div>
+<!-- ===== 6: DBU 결정 요소 ===== -->
+<div id="slide-6" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 1 · 비용의 이해</div><div class="page-num">06 / 38</div></div><div class="section-title">DBU 결정 요소</div><div class="section-subtitle">DBU(Databricks Unit)는 Databricks 사용료의 측정 단위입니다. 같은 작업도 아래 요소에 따라 소비량과 단가가 달라집니다</div><div class="content-body"><div class="fit"><table class="styled-table "><colgroup><col style="width:18%"><col style="width:54%"><col style="width:28%"></colgroup><tr><th>요소</th><th>비용에 미치는 영향</th><th>확인 위치</th></tr><tr><td><b>제품 · SKU</b></td><td>같은 코드라도 Jobs · All-purpose · SQL · 서버리스 등 SKU마다 DBU 단가가 다릅니다. 비대화형 작업은 job compute가 all-purpose보다 훨씬 저렴합니다</td><td><code>sku_name</code>, <code>billing_origin_product</code></td></tr><tr><td><b>인스턴스 유형 · 노드 수</b></td><td>노드 유형별 시간당 DBU × 노드 수(드라이버 포함)</td><td>컴퓨트 요약의 DBU/h, 정책 속성 <code>dbus_per_hour</code></td></tr><tr><td><b>Photon</b></td><td>Photon을 켠 인스턴스는 같은 유형의 비 Photon 런타임과 다른 비율로 DBU를 소비합니다. 실행 시간 단축분과 함께 판단합니다</td><td><code>product_features.is_photon</code></td></tr><tr><td><b>실행 시간</b></td><td>실행된 시간만큼 과금(초 단위). 유휴 상태로 켜 둔 시간도 포함됩니다</td><td><code>usage_start_time</code> · <code>usage_end_time</code></td></tr><tr><td><b>서버리스 성능 모드</b></td><td>Standard 모드는 같은 SKU · 같은 DBU 단가로 DBU를 더 적게 소비합니다</td><td><code>product_features.performance_target</code></td></tr><tr><td><b>풀의 대기 인스턴스</b></td><td>풀에서 대기하는 동안은 DBU가 청구되지 않습니다. 클라우드 인스턴스 요금은 발생합니다</td><td>클라우드 청구서</td></tr></table></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/compute/photon" target="_blank">What is Photon?</a> · <a href="https://docs.databricks.com/aws/en/admin/system-tables/billing" target="_blank">Billable usage system table reference</a> · <a href="https://docs.databricks.com/aws/en/compute/serverless/performance-modes" target="_blank">Performance modes</a></div></div>
+<!-- ===== 7: 서버리스와 클래식 비교 ===== -->
+<div id="slide-7" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 1 · 비용의 이해</div><div class="page-num">07 / 38</div></div><div class="section-title">서버리스와 클래식 비교</div><div class="section-subtitle">Databricks는 대부분의 새 워크로드에 서버리스를 권장합니다. 지원되지 않는 워크로드는 클래식 모범 사례를 적용합니다</div><div class="content-body"><div class="fit"><table class="styled-table "><colgroup><col style="width:18%"><col style="width:41%"><col style="width:41%"></colgroup><tr><th>구분</th><th>서버리스</th><th>클래식</th></tr><tr><td><b>컴퓨트 위치 · 관리</b></td><td>Databricks가 할당·관리하는 서버리스 컴퓨트 플레인</td><td>고객 클라우드 계정에 VM 생성, 크기·유형을 직접 구성</td></tr><tr><td><b>기동 시간</b></td><td>SQL 웨어하우스 보통 2~6초 · 잡 성능 최적화 모드 보통 1분 미만, Standard 모드 보통 4~6분</td><td>Pro · Classic SQL 웨어하우스 보통 약 4분 · 클러스터 기동 시간은 풀로 단축 가능</td></tr><tr><td><b>VM 비용</b></td><td>DBU에 포함</td><td>클라우드 계정에서 별도 청구</td></tr><tr><td><b>비용 귀속 태그</b></td><td>서버리스 사용량 정책(Public Preview)으로 태그 부여</td><td>컴퓨트 · 풀 · 웨어하우스 태그, 컴퓨트 정책으로 강제</td></tr><tr><td><b>런타임 · 설정</b></td><td>버전리스 런타임, 환경 버전으로 호환성 유지(각 3년 지원). 대부분의 Spark 설정 · init script 불가</td><td>Databricks Runtime 직접 선택(최신 LTS 권장), Spark 설정 가능하나 하드코딩은 비권장</td></tr><tr><td><b>지출 통제 수단</b></td><td>노트북 실행 제한 시간(기본 2.5시간), 오토스케일 상한(rate limit, Beta)</td><td>컴퓨트 정책(<code>dbus_per_hour</code>, 자동 종료, 인스턴스 유형 제한)</td></tr></table></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/compute/cluster-config-best-practices" target="_blank">Classic compute configuration best practices</a> · <a href="https://docs.databricks.com/aws/en/compute/serverless/best-practices" target="_blank">Best practices for serverless compute</a> · <a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-types" target="_blank">SQL warehouse types</a></div></div>
+<!-- ===== 8: 워크로드별 컴퓨트 선택 ===== -->
+<div id="slide-8" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 1 · 비용의 이해</div><div class="page-num">08 / 38</div></div><div class="section-title">워크로드별 컴퓨트 선택</div><div class="section-subtitle">같은 작업도 어떤 컴퓨트에서 실행하느냐에 따라 비용이 크게 달라집니다</div><div class="content-body"><div class="fit"><table class="styled-table "><colgroup><col style="width:16%"><col style="width:32%"><col style="width:52%"></colgroup><tr><th>워크로드</th><th>권장 컴퓨트</th><th>비용 관점의 근거</th></tr><tr><td>예약 · 자동 실행 ETL</td><td>Lakeflow Jobs: 서버리스 잡 또는 job compute</td><td>job compute의 비대화형 작업은 all-purpose보다 훨씬 저렴. 멀티태스크 잡은 컴퓨트를 재사용해 기동이 한 번만 발생</td></tr><tr><td>대화형 SQL · BI</td><td>서버리스 SQL 웨어하우스</td><td>대화형 SQL에 가장 비용 효율적인 엔진. 수 초 기동으로 유휴 시 종료해도 응답 지연이 작음</td></tr><tr><td>개발 · 탐색</td><td>서버리스 노트북 또는 all-purpose(자동 종료 필수)</td><td>유휴 시간을 줄이는 것이 핵심. 업무 시간에만 쓰면 자동 종료 + 아침 예약 기동</td></tr><tr><td>스트리밍</td><td>Lakeflow pipelines(enhanced autoscaling) 또는 연속 실행 잡</td><td>신선도 요구가 몇 시간 · 하루 단위면 AvailableNow 트리거로 하루 몇 번 실행</td></tr><tr><td>모델 서빙</td><td>Model Serving(서버리스)</td><td>요청량에 맞춰 자동 확장 · 축소</td></tr><tr><td>ML · 딥러닝</td><td>단일 노드 큰 인스턴스부터 시작, GPU는 GPU 가속 라이브러리를 쓸 때만</td><td>GPU VM은 CPU VM보다 훨씬 비싸고, 대부분의 워크로드는 GPU 이점이 없음</td></tr></table></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices" target="_blank">Best practices for cost optimization</a> · <a href="https://docs.databricks.com/aws/en/compute/cluster-config-best-practices" target="_blank">Classic compute configuration best practices</a></div></div>
+<!-- ===== 9: Part 2 비용 가시성과 관리 ===== -->
+<div id="slide-9" class="slide section-divider"><div class="sd-num">02</div><div class="kicker">Part 2</div><div class="sd-title">비용 가시성과 관리</div><div class="sd-sub">누가, 어디에, 얼마를 쓰는지 보고 미리 알리는 체계</div><div class="sd-page">09</div></div>
+<!-- ===== 10: 비용 관련 시스템 테이블 ===== -->
+<div id="slide-10" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 2 · 비용 가시성과 관리</div><div class="page-num">10 / 38</div></div><div class="section-title">비용 관련 시스템 테이블</div><div class="section-subtitle">청구 사용량은 계정 전체 데이터가 모든 리전에 제공되며, 실행 후 반영까지 최대 24시간 걸릴 수 있습니다</div><div class="content-body"><div class="fit"><table class="styled-table compact"><colgroup><col style="width:30%"><col style="width:52%"><col style="width:9%"><col style="width:9%"></colgroup><tr><th>테이블</th><th>내용</th><th>무료 보존</th><th>상태</th></tr><tr><td><code>system.billing.usage</code></td><td>청구 대상 사용량: SKU, 수량, 태그, 리소스 · 잡 ID, 실행 주체</td><td>무기한</td><td>GA</td></tr><tr><td><code>system.billing.list_prices</code></td><td>SKU별 list price 이력(가격 변경 시 행 추가)</td><td>무기한</td><td>GA</td></tr><tr><td><code>system.billing.cost</code></td><td>사용 레코드별 미리 계산된 비용(list · 할인 후), 부가 요금 포함</td><td>무기한</td><td>Beta</td></tr><tr><td><code>system.billing.attributed_cost</code></td><td>공유 리소스 비용의 워크로드별 추정 배분(Beta 동안 SQL 웨어하우스 쿼리만)</td><td>395일</td><td>Beta</td></tr><tr><td><code>system.compute.node_timeline</code></td><td>all-purpose · jobs 컴퓨트의 노드 사용률 지표</td><td>395일</td><td>GA</td></tr><tr><td><code>system.compute.warehouse_events</code></td><td>SQL 웨어하우스 시작 · 중지 · 확장 · 축소 이벤트</td><td>395일</td><td>GA</td></tr><tr><td><code>system.lakeflow.job_run_timeline</code></td><td>잡 실행 시작 · 종료 시각</td><td>395일</td><td>GA</td></tr><tr><td><code>system.query.history</code></td><td>SQL 웨어하우스 · 서버리스 노트북 · 잡의 쿼리 기록</td><td>395일</td><td>GA</td></tr><tr><td><code>system.storage.table_metrics_history</code></td><td>관리형 테이블의 저장 용량 추이(정리 대상 탐색)</td><td>13개월</td><td>GA</td></tr></table><p class="note">보존 기간은 계정 관리자가 30~3,650일로 설정할 수 있으며(2026-11-18 GA), 395일을 넘는 보존분은 Databricks 저장 요금이 붙습니다. 무기한 보존 테이블에는 적용되지 않습니다. 표의 GA는 문서에 미리보기 표기가 없는 테이블입니다.</p></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/admin/system-tables/" target="_blank">System tables</a> · <a href="https://docs.databricks.com/aws/en/compute/serverless/" target="_blank">Serverless compute FAQ</a> · <a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november" target="_blank">Release notes 2026-11</a></div></div>
+<!-- ===== 11: 시스템 테이블로 비용 계산 ===== -->
+<div id="slide-11" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 2 · 비용 가시성과 관리</div><div class="page-num">11 / 38</div></div><div class="section-title">시스템 테이블로 비용 계산</div><div class="section-subtitle">사용량 × list price로 직접 계산하거나, Beta인 cost 테이블에서 계산된 값을 바로 조회합니다</div><div class="content-body"><div class="fit"><div class="two-col"><div class="stack"><div class="code-title">태그 기준 월 비용(list price) · 공식 문서 예시</div><pre class="code">SELECT SUM(usage.usage_quantity
+         * list_prices.pricing.effective_list.default)
+       AS total_list_cost
+FROM system.billing.usage
+JOIN system.billing.list_prices
+  ON list_prices.sku_name = usage.sku_name
+WHERE usage.custom_tags[:key] = :value
+  AND usage.usage_end_time &gt;= list_prices.price_start_time
+  AND (list_prices.price_end_time IS NULL
+       OR usage.usage_end_time &lt; list_prices.price_end_time)
+  AND usage.usage_date BETWEEN :start AND :end</pre></div><div class="stack"><div class="code-title">월별 list · 할인 후 비용 · cost 테이블(Beta)</div><pre class="code">SELECT date_trunc('MONTH', usage_start_time)
+         AS usage_month,
+       SUM(list_cost)      AS list_cost,
+       SUM(effective_cost) AS effective_cost
+FROM system.billing.cost
+GROUP BY ALL
+ORDER BY usage_month DESC</pre><ul class="clean-list small"><li>list price는 공개 단가이며 계약 할인은 반영되지 않습니다</li><li>cost 테이블은 계정 Previews에서 Cost System Table을 켜야 하며, 할인 후 금액(<code>effective_cost</code>)과 ESC 등 부가 요금 행을 함께 제공합니다</li><li>태그 · 잡 · 사용자별 분석은 <code>related_usage_record_id</code> = <code>usage.record_id</code>로 usage 테이블과 조인합니다</li></ul></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/admin/usage/system-tables" target="_blank">Monitor costs using system tables</a> · <a href="https://docs.databricks.com/aws/en/admin/system-tables/cost" target="_blank">Cost system table reference</a> · <a href="https://docs.databricks.com/aws/en/admin/system-tables/pricing" target="_blank">Pricing system table reference</a></div></div>
+<!-- ===== 12: 태그와 서버리스 사용량 정책 ===== -->
+<div id="slide-12" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 2 · 비용 가시성과 관리</div><div class="page-num">12 / 38</div></div><div class="section-title">태그와 서버리스 사용량 정책</div><div class="section-subtitle">태그는 이후 사용분부터만 붙습니다. 처음부터 넉넉한 구조로 설계합니다</div><div class="content-body"><div class="fit"><div class="two-col"><div class="stack"><table class="styled-table compact"><colgroup><col style="width:24%"><col style="width:76%"></colgroup><tr><th>구분</th><th>내용</th></tr><tr><td><b>기본 태그</b></td><td>Databricks가 자동 부여: Vendor, ClusterId, ClusterName, Creator, (잡) RunName · JobId</td></tr><tr><td><b>사용자 정의 태그</b></td><td>워크스페이스 · 풀 · 컴퓨트 · SQL 웨어하우스 등에 key:value로 부여, 사용 기록과 클라우드 리소스로 전파</td></tr><tr><td><b>권장 최소 키</b></td><td>사업 단위(Business Units), 프로젝트(Projects), 필요 시 환경(Environment)</td></tr><tr><td><b>풀 주의점</b></td><td>풀에서 만든 클러스터의 VM에는 클러스터 태그가 아닌 워크스페이스 · 풀 태그만 전파 → 클라우드 비용 배분용 태그는 풀에 부여</td></tr><tr><td><b>강제 수단</b></td><td>클래식: 컴퓨트 정책의 <code>custom_tags.*</code> · 서버리스: 사용량 정책</td></tr></table><p class="note">태그 값은 평문으로 저장되고 전역 복제될 수 있으므로 개인정보 · 민감정보를 넣지 않습니다. AWS 문서는 클러스터에 <code>Name</code> 태그 키를 쓰면 유휴 후 종료되지 않을 수 있다고 경고합니다.</p></div><div class="card card-green"><div class="card-label card-label-green">서버리스 사용량 정책 · Public Preview</div><ul><li>정책에 태그를 정의하고 사용자 · 그룹에 부여하면 그 사용자의 서버리스 사용에 태그가 붙습니다</li><li>적용 대상: 노트북, 잡, Lakeflow pipelines, 모델 서빙 엔드포인트, Apps, Lakebase Autoscaling</li><li>정책이 하나면 새 리소스에 자동 적용, 여러 개면 생성 시 선택</li><li>기존 노트북 · 잡 · 파이프라인에는 자동 적용되지 않아 직접 지정해야 합니다</li><li>잡이 실행한 파이프라인은 잡의 정책을 상속하지 않습니다</li><li>사용 기록의 <code>usage_metadata.usage_policy_id</code>로 확인(<code>budget_policy_id</code>는 폐기 예정)</li></ul></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/admin/account-settings/usage-detail-tags" target="_blank">Use tags to attribute and track usage</a> · <a href="https://docs.databricks.com/aws/en/admin/usage/budget-policies" target="_blank">Attribute usage with serverless usage policies</a></div></div>
+<!-- ===== 13: 예산과 알림 ===== -->
+<div id="slide-13" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 2 · 비용 가시성과 관리</div><div class="page-num">13 / 38</div></div><div class="section-title">예산과 알림</div><div class="section-subtitle">예산은 지출을 막는 장치가 아니라 알리는 장치입니다. 차단은 Unity Gateway 예산에서만 가능합니다</div><div class="content-body"><div class="fit"><table class="styled-table "><colgroup><col style="width:22%"><col style="width:78%"></colgroup><tr><th>항목</th><th>내용</th></tr><tr><td><b>범위 · 필터</b></td><td>계정 전체, 또는 워크스페이스 · 리소스 유형 · 사용자 정의 태그로 필터</td></tr><tr><td><b>기준 금액</b></td><td>USD list price 기준. 크레딧 · 협상 할인은 반영되지 않음</td></tr><tr><td><b>임계값 · 알림</b></td><td>예산당 월 공유 임계값 최대 4개, 각각 이메일 또는 웹훅(Beta) 실행</td></tr><tr><td><b>Unity Gateway 예산</b></td><td>사용자별 일 · 월 임계값(일 단위는 2026-11-12 추가), 임계값 도달 시 사용 차단 가능(근사치, 진행 중 요청은 중단 안 됨)</td></tr><tr><td><b>지연</b></td><td>일반 예산 이메일은 사용량보다 최대 24시간 늦을 수 있음, Unity Gateway 알림은 거의 실시간</td></tr><tr><td><b>권한 · 한도</b></td><td>계정 관리자 생성 · 관리, 워크스페이스 관리자는 Governance Hub에서 담당 워크스페이스 예산 관리, 계정당 최대 1,000개</td></tr><tr><td><b>정확한 값</b></td><td>청구 사용량의 기준은 <code>system.billing.usage</code>이며 같은 시점의 예산 수치와 다를 수 있음</td></tr></table><div class="highlight-box">서버리스를 쓰는 계정은 <strong>사용량 정책 태그 + 태그 필터 예산</strong>을 함께 구성해야 팀 · 프로젝트별 예산 추적이 됩니다</div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/admin/account-settings/budgets" target="_blank">Create and monitor budgets</a> · <a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november" target="_blank">Release notes 2026-11</a></div></div>
+<!-- ===== 14: Governance Hub와 사용량 대시보드 ===== -->
+<div id="slide-14" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 2 · 비용 가시성과 관리</div><div class="page-num">14 / 38</div></div><div class="section-title">Governance Hub와 사용량 대시보드</div><div class="section-subtitle">계정 수준의 비용 화면과, 워크스페이스로 가져와 수정할 수 있는 AI/BI 대시보드</div><div class="content-body"><div class="fit"><div class="two-col"><div class="card card-accent"><div class="card-label">Governance Hub · Beta</div><p>계정 콘솔 Previews에서 켜는 계정 수준 화면입니다. Data · AI · Cost · Tags 페이지로 구성됩니다.</p><table class="styled-table compact mini"><colgroup><col style="width:34%"><col style="width:66%"></colgroup><tr><th>Cost 페이지 항목</th><th>내용</th></tr><tr><td>지출 요약</td><td>최근 30일 · 월 누계 · 일평균, 이전 기간 대비</td></tr><tr><td>상위 지출</td><td>제품 · 워크스페이스별, 리소스 단위 드릴다운</td></tr><tr><td>태그 적용률</td><td>태그가 붙은 지출 비율, 태그 없는 리소스 목록</td></tr><tr><td>예산 · 권장 사항</td><td>임계값을 넘은 예산 수, 태그 누락 등 권장 조치</td></tr></table><p class="note">금액은 list price 기준입니다. 메타데이터를 미국 리전에서 처리하므로 데이터 상주 요건이 있으면 문서의 데이터 처리 · 옵트아웃 항목을 먼저 확인합니다.</p></div><div class="card card-blue"><div class="card-label card-label-blue">사용량 대시보드(Usage dashboards)</div><ul><li>계정 콘솔 Usage에서 Unity Catalog 워크스페이스로 가져오기, 이후 일반 AI/BI 대시보드처럼 수정 · 공유</li><li>계정 전체 또는 단일 워크스페이스 범위 선택</li><li>제품 · SKU · 사용자 정의 태그별 분석, 가장 비싼 사용원 분석</li><li>버전 2.0(Preview): 비용 예측, 객체 단위 드릴다운</li><li>보는 사용자에게 <code>system.billing</code> 스키마 조회 권한 필요</li><li>계정 콘솔 Consumption(Legacy) 탭은 레거시 데이터 · 시스템 테이블 사용 권장</li></ul></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/admin/governance-hub/" target="_blank">Governance Hub</a> · <a href="https://docs.databricks.com/aws/en/admin/governance-hub/cost" target="_blank">Cost overview</a> · <a href="https://docs.databricks.com/aws/en/admin/account-settings/usage" target="_blank">Usage dashboards</a></div></div>
+<!-- ===== 15: 참고 문서: Part 1 · 2 ===== -->
+<div id="slide-15" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 2 · 비용 가시성과 관리</div><div class="page-num">15 / 38</div></div><div class="section-title">참고 문서: Part 1 · 2</div><div class="section-subtitle">AWS 문서 링크 · 같은 내용의 Azure 문서는 오른쪽 Azure 링크</div><div class="content-body"><div class="fit"><div class="ref-grid"><div class="ref-col"><h4>Part 1 · 비용의 이해</h4><ul class="ref-list"><li><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/" target="_blank">Cost optimization for Databricks</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/lakehouse-architecture/cost-optimization/" target="_blank">Azure</a></span><span class="desc">비용 최적화 원칙</span></li><li><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices" target="_blank">Best practices for cost optimization</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/lakehouse-architecture/cost-optimization/best-practices" target="_blank">Azure</a></span><span class="desc">원칙별 실천 방법</span></li><li><a href="https://docs.databricks.com/aws/en/compute/photon" target="_blank">What is Photon?</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/photon" target="_blank">Azure</a></span><span class="desc">Photon 동작 · 적용 대상 · 제약</span></li><li><a href="https://docs.databricks.com/aws/en/compute/serverless/best-practices" target="_blank">Best practices for serverless compute</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/serverless/best-practices" target="_blank">Azure</a></span><span class="desc">서버리스 이전 · 비용 모니터링</span></li><li><a href="https://docs.databricks.com/aws/en/compute/cluster-config-best-practices" target="_blank">Classic compute configuration best practices</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/cluster-config-best-practices" target="_blank">Azure</a></span><span class="desc">클래식 구성 · 사이징</span></li><li><a href="https://www.databricks.com/product/pricing" target="_blank">Databricks pricing</a> <span class="az"><a href="https://azure.microsoft.com/en-us/pricing/details/databricks/" target="_blank">Azure</a></span><span class="desc">제품별 단가 · 가격 계산기</span></li></ul></div><div class="ref-col"><h4>Part 2 · 비용 가시성과 관리</h4><ul class="ref-list"><li><a href="https://docs.databricks.com/aws/en/admin/system-tables/" target="_blank">System tables</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/system-tables/" target="_blank">Azure</a></span><span class="desc">테이블 목록 · 보존 기간</span></li><li><a href="https://docs.databricks.com/aws/en/admin/usage/system-tables" target="_blank">Monitor costs using system tables</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/usage/system-tables" target="_blank">Azure</a></span><span class="desc">비용 계산 쿼리 예시</span></li><li><a href="https://docs.databricks.com/aws/en/admin/system-tables/cost" target="_blank">Cost system table reference (Beta)</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/system-tables/cost" target="_blank">Azure</a></span><span class="desc">계산된 비용 · 할인 반영</span></li><li><a href="https://docs.databricks.com/aws/en/admin/account-settings/usage-detail-tags" target="_blank">Use tags to attribute and track usage</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/account-settings/usage-detail-tags" target="_blank">Azure</a></span><span class="desc">기본 · 사용자 정의 태그, 전파 규칙</span></li><li><a href="https://docs.databricks.com/aws/en/admin/usage/budget-policies" target="_blank">Serverless usage policies</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/usage/budget-policies" target="_blank">Azure</a></span><span class="desc">서버리스 사용량 태그 부여</span></li><li><a href="https://docs.databricks.com/aws/en/admin/account-settings/budgets" target="_blank">Create and monitor budgets</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/account-settings/budgets" target="_blank">Azure</a></span><span class="desc">예산 · 임계값 · 웹훅</span></li><li><a href="https://docs.databricks.com/aws/en/admin/governance-hub/" target="_blank">Governance Hub (Beta)</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/governance-hub/" target="_blank">Azure</a></span><span class="desc">계정 수준 비용 · 태그 화면</span></li><li><a href="https://docs.databricks.com/aws/en/admin/account-settings/usage" target="_blank">Usage dashboards</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/account-settings/usage" target="_blank">Azure</a></span><span class="desc">사용량 대시보드 가져오기</span></li></ul></div></div></div></div></div>
+<!-- ===== 16: Part 3 컴퓨트 최적화 ===== -->
+<div id="slide-16" class="slide section-divider"><div class="sd-num">03</div><div class="kicker">Part 3</div><div class="sd-title">컴퓨트 최적화</div><div class="sd-sub">알맞은 컴퓨트를 고르고, 쓰는 동안만 켜고, 필요한 만큼만 키우기</div><div class="sd-page">16</div></div>
+<!-- ===== 17: Job compute와 All-purpose ===== -->
+<div id="slide-17" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 3 · 컴퓨트 최적화</div><div class="page-num">17 / 38</div></div><div class="section-title">Job compute와 All-purpose compute</div><div class="section-subtitle">예약 · 자동 실행 작업을 all-purpose에서 돌리는 것이 가장 흔한 비용 낭비입니다</div><div class="content-body"><div class="fit"><table class="styled-table "><colgroup><col style="width:16%"><col style="width:40%"><col style="width:44%"></colgroup><tr><th>구분</th><th>All-purpose compute</th><th>Job compute (Lakeflow Jobs)</th></tr><tr><td><b>용도</b></td><td>노트북 기반 대화형 개발 · 탐색, 여러 사용자가 공유</td><td>비대화형 코드의 예약 · 트리거 실행</td></tr><tr><td><b>단가</b></td><td>상대적으로 높음</td><td>같은 작업이 all-purpose보다 훨씬 저렴(제품별 단가는 가격 페이지)</td></tr><tr><td><b>수명</b></td><td>사용자가 켜고 끔, 자동 종료 설정 필요</td><td>실행 시 생성, 실행이 끝나면 종료</td></tr><tr><td><b>격리 · 재사용</b></td><td>여러 작업이 한 컴퓨트를 공유</td><td>잡별 새 컴퓨트로 격리, 멀티태스크 잡은 태스크 간 컴퓨트 재사용으로 기동이 한 번</td></tr><tr><td><b>정책으로 통제</b></td><td><code>cluster_type</code> = all-purpose 허용 범위 제한</td><td>잡 전용 정책: <code>cluster_type</code> 고정값 job</td></tr></table><ul class="clean-list"><li>예약 실행 중인 all-purpose 작업은 <code>system.billing.usage</code>에서 SKU가 All-purpose인 잡 · 노트북 사용량으로 찾고, 잡 컴퓨트나 서버리스 잡으로 옮깁니다</li><li>서버리스 잡은 notebook, Python script, Python wheel, JAR, dbt 태스크를 지원합니다</li><li>UI에서 새로 만드는 jobs compute의 접근 모드 기본값은 Auto입니다(2026-11-09). ML 런타임 · GPU · 14.3 미만 런타임이 아니면 Standard 접근 모드를 씁니다</li></ul></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices#use-job-compute" target="_blank">Best practices: Use job compute</a> · <a href="https://docs.databricks.com/aws/en/jobs/run-serverless-jobs" target="_blank">Run jobs with serverless compute</a> · <a href="https://docs.databricks.com/aws/en/admin/clusters/policy-definition" target="_blank">Compute policy reference</a></div></div>
+<!-- ===== 18: Photon 적용 판단 ===== -->
+<div id="slide-18" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 3 · 컴퓨트 최적화</div><div class="page-num">18 / 38</div></div><div class="section-title">Photon 적용 판단</div><div class="section-subtitle">코드 수정 없이 켜는 벡터화 엔진입니다. 정기 잡은 더 빠른지뿐 아니라 더 싼지도 확인합니다</div><div class="content-body"><div class="fit"><div class="two-col"><table class="styled-table "><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr><th>이점이 큰 작업</th><th>이점이 작거나 없는 작업</th></tr><tr><td>큰 테이블의 스캔 · 조인 · 집계, 복잡한 변환</td><td>보통 2초 안에 끝나는 쿼리(계획 · 스케줄링 시간이 대부분)</td></tr><tr><td>Delta · Iceberg · Parquet 쓰기, MERGE · UPDATE · DELETE</td><td>UDF, RDD API, Dataset API 중심 코드</td></tr><tr><td>넓은 테이블, 디스크 접근이 많은 작업</td><td>상태 저장(stateful) 스트리밍(미지원, stateless만)</td></tr><tr><td>BI 동시 쿼리</td><td>넓은 변환이 없는 단순 배치 ETL</td></tr></table><div class="stack"><table class="styled-table compact"><colgroup><col style="width:58%"><col style="width:42%"></colgroup><tr><th>컴퓨트</th><th>Photon</th></tr><tr><td>서버리스 컴퓨트 · SQL 웨어하우스 · 서버리스 pipelines</td><td>항상 사용</td></tr><tr><td>클래식 all-purpose · jobs · pipelines(UI)</td><td>기본으로 켜짐, Use Photon Acceleration으로 끄고 켬</td></tr><tr><td>Clusters · Jobs API로 생성</td><td><code>runtime_engine</code>을 PHOTON으로 명시</td></tr><tr><td>Pipelines API</td><td><code>photon</code>을 true로 지정</td></tr></table><div class="insight">지원하지 않는 연산을 만나면 그 부분만 Spark 런타임으로 자동 전환됩니다. 쿼리 프로필 · Spark UI에서 Photon 비중을 확인하고, 클래식은 Photon 켬 · 끔 각각의 (DBU + VM) × 실행 시간을 비교합니다</div></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/compute/photon" target="_blank">What is Photon?</a> · <a href="https://docs.databricks.com/aws/en/compute/cluster-config-best-practices#assess-whether-you-would-benefit-from-photon" target="_blank">Assess whether you would benefit from Photon</a></div></div>
+<!-- ===== 19: 서버리스 성능 모드 ===== -->
+<div id="slide-19" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 3 · 컴퓨트 최적화</div><div class="page-num">19 / 38</div></div><div class="section-title">서버리스 성능 모드: Performance-optimized와 Standard</div><div class="section-subtitle">서버리스 잡 · 파이프라인은 잡 단위로 모드를 고릅니다. 기본값은 Performance-optimized입니다</div><div class="content-body"><div class="fit"><div class="two-col wide-left"><table class="styled-table compact"><colgroup><col style="width:14%"><col style="width:43%"><col style="width:43%"></colgroup><tr><th>구분</th><th>Performance-optimized(기본)</th><th>Standard</th></tr><tr><td><b>기동</b></td><td>보통 1분 미만(미리 준비된 컴퓨트)</td><td>보통 4~6분, 가용 용량에 따라 다름</td></tr><tr><td><b>확장</b></td><td>빠름</td><td>느림 → 확장이 필요한 작업은 실행 시간이 길어질 수 있음</td></tr><tr><td><b>비용</b></td><td>같은 작업에 DBU를 더 소비</td><td>DBU를 덜 소비, 같은 SKU · 같은 DBU 단가</td></tr><tr><td><b>맞는 작업</b></td><td>대화형 실행, 개발 · 테스트, 파일 도착 · 테이블 갱신 트리거, 몇 분 간격 잡, 짧은 잡</td><td>야간 · 매시간 배치, 예약 갱신 파이프라인, 백필, 일회성 적재</td></tr></table><div class="stack"><div class="card card-green"><div class="card-label card-label-green">적용 범위</div><ul><li>대상: 서버리스 notebook · Python script · wheel · JAR · dbt 태스크, 파이프라인 태스크</li><li>대화형 서버리스 노트북 · 클래식 · SQL 웨어하우스에는 적용 안 됨</li><li>잡 단위 설정이므로 급한 태스크와 기다려도 되는 태스크는 잡을 나누고 Run Job 태스크로 연결</li><li>테이블 정의의 예약 갱신(MV · ST)은 기본 Standard</li></ul></div></div></div><div class="flow-horizontal"><div class="flow-box"><div class="step-n">1</div><h4>Standard로 전환</h4><p>Job details에서 Performance optimized 끄기 (CAN MANAGE 필요)</p></div><div class="flow-arrow">&#x2192;</div><div class="flow-box"><div class="step-n">2</div><h4>정기 실행 여러 번</h4><p>평소 일정대로 대표 실행을 쌓음(수동 추가 실행은 중복 적재 위험)</p></div><div class="flow-arrow">&#x2192;</div><div class="flow-box"><div class="step-n">3</div><h4>DBU · 완료 시각 비교</h4><p><code>performance_target</code>별 실행당 DBU와 기동 포함 완료 시간</p></div><div class="flow-arrow">&#x2192;</div><div class="flow-box"><div class="step-n">4</div><h4>유지 또는 복귀</h4><p>신선도 · 완료 요건을 못 맞추면 되돌림, 다음 실행부터 반영</p></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/compute/serverless/performance-modes" target="_blank">Choose a performance mode for serverless jobs and pipelines</a> · <a href="https://docs.databricks.com/aws/en/admin/system-tables/serverless-billing" target="_blank">Monitor the cost of serverless compute</a></div></div>
+<!-- ===== 20: 인스턴스 풀 ===== -->
+<div id="slide-20" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 3 · 컴퓨트 최적화</div><div class="page-num">20 / 38</div></div><div class="section-title">인스턴스 풀: 기동 시간과 비용의 균형</div><div class="section-subtitle">풀은 바로 쓸 수 있는 유휴 인스턴스 묶음입니다. 워크로드가 서버리스를 지원하면 Databricks는 풀 대신 서버리스를 권장합니다</div><div class="content-body"><div class="fit"><div class="two-col"><table class="styled-table compact"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><tr><th>설정</th><th>비용 관점 권장</th></tr><tr><td><b>Min Idle</b></td><td>0으로 두면 일하지 않는 인스턴스 비용이 없음. 대신 새 인스턴스 확보 시간이 늘 수 있음</td></tr><tr><td><b>Max Capacity</b></td><td>사용 중 + 유휴 인스턴스 합계 상한. 상한에 걸리면 요청이 실패하므로 인스턴스 할당량 · 예산 제약이 엄격할 때만 설정</td></tr><tr><td><b>Idle Instance Auto Termination</b></td><td>반납된 인스턴스를 풀에 남겨 두는 시간. 다음 예약 잡이 재사용할 만큼만 설정</td></tr><tr><td><b>인스턴스 구매 방식</b></td><td>워커 풀은 가능하면 스팟, 드라이버는 온디맨드 풀. 실행 시간 요건이 엄격한 짧은 잡은 온디맨드</td></tr><tr><td><b>태그</b></td><td>클라우드 VM에는 풀 태그가 전파되므로 비용 배분 태그는 풀에 부여</td></tr></table><div class="stack"><table class="styled-table compact"><colgroup><col style="width:36%"><col style="width:64%"></colgroup><tr><th>상황</th><th>구성 예</th></tr><tr><td>업무 시간에만 대화형 사용</td><td>업무 종료 후 Min Idle 0</td></tr><tr><td>야간 자동 파이프라인</td><td>Min Idle 0 + 앞 잡의 인스턴스를 다음 잡이 쓰도록 Idle Auto Termination 조정, 또는 먼저 도는 starter 잡으로 풀을 채움</td></tr><tr><td>8:00 잡(40분) → 9:00 잡</td><td>문서 예시: Idle Auto Termination 20분이면 앞 잡 인스턴스를 9:00 잡이 재사용</td></tr></table><p class="note">풀에서 대기하는 인스턴스에는 DBU가 청구되지 않지만 클라우드 인스턴스 요금은 발생합니다. 2026-11-24 릴리즈 노트(AWS)에 따라 클래식 풀에서 모든 인스턴스 유형의 auto-AZ와 spot with fallback을 쓸 수 있습니다.</p></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/compute/pool-best-practices" target="_blank">Pool best practices</a> · <a href="https://docs.databricks.com/aws/en/compute/pools" target="_blank">Pool configuration reference</a> · <a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november" target="_blank">Release notes 2026-11</a></div></div>
+<!-- ===== 21: 잡 큐잉과 풀 연계 ===== -->
+<div id="slide-21" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 3 · 컴퓨트 최적화</div><div class="page-num">21 / 38</div></div><div class="section-title">잡 큐잉과 풀 연계</div><div class="section-subtitle">풀 용량을 넘는 동시 실행이 실패하지 않도록 큐잉과 최대 동시 실행 수를 함께 설정합니다</div><div class="content-body"><div class="fit"><div class="flow-horizontal"><div class="flow-box"><div class="step-n">1</div><h4>실행 요청</h4><p>트리거 · 일정으로 잡 실행 요청</p></div><div class="flow-arrow">&#x2192;</div><div class="flow-box"><div class="step-n">2</div><h4>큐 대기</h4><p>동시 실행 한도나 리소스 부족 시 최대 48시간 대기(큐잉 사용 시)</p></div><div class="flow-arrow">&#x2192;</div><div class="flow-box"><div class="step-n">3</div><h4>풀에서 할당</h4><p>유휴 인스턴스를 받아 클러스터 구성, 부족하면 풀이 새로 확보</p></div><div class="flow-arrow">&#x2192;</div><div class="flow-box"><div class="step-n">4</div><h4>실행</h4><p>잡 태스크 실행</p></div><div class="flow-arrow">&#x2192;</div><div class="flow-box"><div class="step-n">5</div><h4>풀로 반납</h4><p>Idle Auto Termination 시간 동안 다음 잡이 재사용</p></div></div><div class="two-col"><table class="styled-table compact"><colgroup><col style="width:26%"><col style="width:74%"></colgroup><tr><th>설정</th><th>권장</th></tr><tr><td>큐잉</td><td>UI에서 2024-04-15 이후 만든 잡은 기본 사용. 동시 실행 한도로 실행이 건너뛰어지는 것을 방지</td></tr><tr><td>최대 동시 실행</td><td>한 번의 실행에 맞춰 크기를 잡은 풀이면 1로 두고 큐잉 사용</td></tr><tr><td>Max Capacity 계산</td><td>실행 1회 최대 인스턴스 수(워커 + 같은 풀을 쓰는 드라이버) × 겹칠 수 있는 실행 수보다 크게</td></tr></table><div class="card card-orange"><div class="card-label card-label-orange">용량 부족 시 동작</div><ul><li>남은 용량이 없거나 고정 크기 클러스터가 남은 용량보다 크면 <code>INSTANCE_POOL_MAX_CAPACITY_REACHED</code>로 실패</li><li>일부 용량만 남으면 오토스케일 클러스터는 요청보다 적은 워커로 시작</li><li>예: 워커 10개 클러스터 2개를 병렬로 쓰는 실행 1회 = 22개(드라이버 포함)</li></ul></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/compute/pool-best-practices#size-maximum-capacity-for-overlapping-job-runs" target="_blank">Size maximum capacity for overlapping job runs</a> · <a href="https://docs.databricks.com/aws/en/jobs/configure-job" target="_blank">Configure and edit jobs</a></div></div>
+<!-- ===== 22: 오토스케일링과 자동 종료 ===== -->
+<div id="slide-22" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 3 · 컴퓨트 최적화</div><div class="page-num">22 / 38</div></div><div class="section-title">오토스케일링과 자동 종료</div><div class="section-subtitle">쓰는 만큼만 키우고, 쓰지 않으면 끕니다</div><div class="content-body"><div class="fit"><table class="styled-table "><colgroup><col style="width:22%"><col style="width:28%"><col style="width:50%"></colgroup><tr><th>대상</th><th>설정</th><th>권장 · 기본값</th></tr><tr><td><b>클래식 컴퓨트</b></td><td>오토스케일링(Min · Max 워커)</td><td>계산량이 많은 구간에만 워커 추가, 고정 크기보다 전체 비용이 낮아짐. 정책으로 최소 워커 수 지정</td></tr><tr><td></td><td>자동 종료(유휴 분)</td><td>모든 대화형 컴퓨트에 설정. 정책 예: 1시간. 업무 시간에만 쓰면 자동 종료 + 아침 예약 재기동(필요 시 <code>CACHE SELECT</code>로 미리 적재)</td></tr><tr><td><b>스트리밍</b></td><td>Lakeflow pipelines enhanced autoscaling</td><td>Structured Streaming은 클러스터 오토스케일 축소에 제약이 있어 권장</td></tr><tr><td><b>Pro · Classic SQL 웨어하우스</b></td><td>Auto Stop · 클러스터 수(Min · Max)</td><td>Auto Stop 기본 45분(최소 10분). 동시 쿼리 10개당 클러스터 1개 권장</td></tr><tr><td><b>서버리스 SQL 웨어하우스</b></td><td>Auto Stop · 최대 클러스터 수</td><td>Auto Stop 기본 10분(UI 최소 5분, API로 1분까지). 유휴 웨어하우스도 멈출 때까지 DBU가 쌓임</td></tr><tr><td><b>서버리스 잡 · 노트북</b></td><td>Databricks가 확장 · 축소 관리</td><td>필요하면 rate limit(Beta)으로 오토스케일 상한 지정</td></tr></table><div class="insight">고정 크기로 설정한 잡, 최소 워커가 큰 클러스터, 자동 종료가 꺼진 all-purpose 컴퓨트를 정기적으로 찾아 줄입니다. <code>system.compute.clusters</code>의 구성 이력과 <code>node_timeline</code>의 사용률을 함께 봅니다</div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/compute/configure#autoscaling" target="_blank">Compute configuration: autoscaling</a> · <a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/create" target="_blank">Create a SQL warehouse</a> · <a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior" target="_blank">SQL warehouse sizing, scaling, and queuing</a></div></div>
+<!-- ===== 23: 스팟과 인스턴스 유형 ===== -->
+<div id="slide-23" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 3 · 컴퓨트 최적화</div><div class="page-num">23 / 38</div></div><div class="section-title">스팟 인스턴스와 인스턴스 유형</div><div class="section-subtitle">드라이버는 온디맨드, 워커는 회수되어도 괜찮은 작업에 스팟을 씁니다</div><div class="content-body"><div class="fit"><div class="two-col"><table class="styled-table compact"><colgroup><col style="width:20%"><col style="width:40%"><col style="width:40%"></colgroup><tr><th>구분</th><th>AWS</th><th>Azure</th></tr><tr><td><b>스팟</b></td><td>Use spot instance 선택 시 첫 인스턴스(드라이버)는 온디맨드, 나머지는 스팟</td><td>Spot instances 선택 시 Azure Spot VM 사용, 첫 인스턴스(드라이버)는 온디맨드</td></tr><tr><td><b>유연한 유형 선택</b></td><td>Fleet 인스턴스 유형: 같은 크기 중 가격 · 가용성이 가장 좋은 유형으로 자동 결정</td><td>해당 기능 없음(VM 크기 직접 선택)</td></tr><tr><td><b>최신 세대</b></td><td>최신 세대 권장, 예: Graviton 기반 EC2는 가격 대비 성능이 크게 좋을 수 있음</td><td>최신 세대 VM 권장</td></tr><tr><td><b>가용 영역</b></td><td>예약 인스턴스를 샀다면 가용 영역 지정, 아니면 용량 부족 시 재시도하는 Auto-AZ</td><td>문서에 명시 없음</td></tr></table><table class="styled-table compact"><colgroup><col style="width:34%"><col style="width:66%"></colgroup><tr><th>인스턴스 계열</th><th>맞는 워크로드</th></tr><tr><td>메모리 최적화</td><td>ML, 셔플 · 스필이 많은 작업</td></tr><tr><td>컴퓨팅 최적화</td><td>Structured Streaming, OPTIMIZE · VACUUM 같은 유지 관리 잡</td></tr><tr><td>스토리지 최적화</td><td>캐싱이 유리한 애드혹 · 대화형 분석</td></tr><tr><td>GPU 최적화</td><td>특정 ML · DL</td></tr><tr><td>범용</td><td>특별한 요구가 없을 때</td></tr></table></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/compute/configure#spot-instances" target="_blank">Compute configuration: spot instances</a> · <a href="https://learn.microsoft.com/en-us/azure/databricks/compute/configure" target="_blank">Azure: Compute configuration</a> · <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices#use-the-right-instance-type" target="_blank">Use the right instance type</a></div></div>
+<!-- ===== 24: 클러스터 사이징 ===== -->
+<div id="slide-24" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 3 · 컴퓨트 최적화</div><div class="page-num">24 / 38</div></div><div class="section-title">클러스터 사이징</div><div class="section-subtitle">워커 수만이 아니라 전체 코어 · 메모리 · 로컬 디스크로 판단합니다. 워커가 많다고 항상 빠르지는 않습니다</div><div class="content-body"><div class="fit"><div class="two-col"><div class="stack"><table class="styled-table compact"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><tr><th>사이징 요소</th><th>결정하는 것</th></tr><tr><td>전체 executor 코어</td><td>최대 병렬도</td></tr><tr><td>전체 executor 메모리</td><td>디스크로 스필하기 전 메모리에 둘 수 있는 데이터 양</td></tr><tr><td>executor 로컬 디스크</td><td>셔플 스필 · 캐싱 공간</td></tr></table><p class="note">16코어 · 128GB 워커 2대와 4코어 · 32GB 워커 8대는 코어 · 메모리 총량이 같습니다. 셔플이 많은 작업은 큰 노드 적은 수가 네트워크 · 디스크 I/O를 줄입니다.</p><table class="styled-table compact"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><tr><th>배포 시 시작점(문서 기준)</th><th>구성</th></tr><tr><td>개발 · 테스트</td><td>단일 노드 또는 워커 2~4 + 오토스케일</td></tr><tr><td>배치 ETL</td><td>워커 8~16, 메모리 최적화 + 오토스케일</td></tr><tr><td>스트리밍</td><td>워커 4~8 + 오토스케일</td></tr><tr><td>SQL 웨어하우스</td><td>동시 사용자 · 쿼리 복잡도 기준, Small · Medium에서 시작</td></tr></table></div><table class="styled-table compact"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><tr><th>워크로드</th><th>문서 권장</th></tr><tr><td>데이터 분석(1인)</td><td>큰 VM의 단일 노드, 반복 읽기 → 디스크 캐시 지원 스토리지 최적화, 자동 종료</td></tr><tr><td>단순 배치 ETL</td><td>조인 · 집계 없으면 메모리 · 스토리지 요구가 낮은 인스턴스</td></tr><tr><td>복잡한 배치 ETL</td><td>워커를 줄이고 인스턴스를 키워 셔플 감소, 스필 · OOM이면 메모리 확대</td></tr><tr><td>ML 학습</td><td>Personal compute 정책, 큰 단일 노드로 실험 시작, 워커 과다 추가 지양</td></tr><tr><td>점검 도구</td><td>컴퓨트 Metrics(CPU · 메모리), Spark UI(스필 · 스큐), 쿼리 프로필(서버리스)</td></tr></table></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/compute/cluster-config-best-practices#compute-sizing-considerations" target="_blank">Compute sizing considerations</a> · <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices#right-size-compute-resources-at-deployment" target="_blank">Right-size compute resources at deployment</a></div></div>
+<!-- ===== 25: SQL 웨어하우스 유형과 사이징 ===== -->
+<div id="slide-25" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 3 · 컴퓨트 최적화</div><div class="page-num">25 / 38</div></div><div class="section-title">SQL 웨어하우스 유형과 사이징</div><div class="section-subtitle">대화형 SQL은 서버리스 웨어하우스가 기본 선택입니다. Pro는 사설 네트워크 연동 등 특정 조건에서 씁니다</div><div class="content-body"><div class="fit"><table class="styled-table compact"><colgroup><col style="width:13%"><col style="width:37%"><col style="width:13%"><col style="width:37%"></colgroup><tr><th>유형</th><th>성능 기능</th><th>기동</th><th>언제 쓰는가</th></tr><tr><td><b>Serverless</b></td><td>Photon · Predictive IO · Intelligent Workload Management</td><td>보통 2~6초</td><td>ETL · BI · 탐색 분석 대부분, 수요 변동이 큰 경우</td></tr><tr><td><b>Pro</b></td><td>Photon · Predictive IO</td><td>보통 약 4분</td><td>리전에서 서버리스를 못 쓸 때, 고객 네트워크의 DB 연동(Federation · 하이브리드)이 필요할 때</td></tr><tr><td><b>Classic</b></td><td>Photon</td><td>보통 약 4분</td><td>입문 수준 성능의 대화형 탐색</td></tr></table><div class="two-col"><div class="card card-accent"><div class="card-label">서버리스 사이징</div><ul><li>큰 웨어하우스 하나로 시작해 필요하면 줄이는 편이 효율적</li><li>쿼리 프로필에 디스크 스필이 보이면 클러스터 크기 확대</li><li>동시 쿼리가 많으면 최대 클러스터 수를 피크에 맞춤</li><li>모니터링 탭의 Peak Queued Queries가 계속 0보다 크면 크기나 클러스터 수 부족</li></ul></div><div class="card card-blue"><div class="card-label card-label-blue">비용 통제 설정</div><ul><li>Auto Stop: 서버리스 기본 10분, Pro · Classic 기본 45분</li><li>웨어하우스 단위 문 실행 제한 시간 <code>statement_timeout</code>(0~172,800초, 2026-11-20 GA)</li><li>공유 웨어하우스의 쿼리별 비용 배분: <code>system.billing.attributed_cost</code>(Beta)</li></ul></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-types" target="_blank">SQL warehouse types</a> · <a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior" target="_blank">SQL warehouse sizing, scaling, and queuing behavior</a></div></div>
+<!-- ===== 26: 연속 실행과 지출 보호 장치 ===== -->
+<div id="slide-26" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 3 · 컴퓨트 최적화</div><div class="page-num">26 / 38</div></div><div class="section-title">연속 실행 · 일정 정리 · 지출 보호 장치</div><div class="section-subtitle">실제로 필요한 신선도만큼만 실행하고, 오래 도는 작업은 시간으로 막습니다</div><div class="content-body"><div class="fit"><div class="two-col"><table class="styled-table compact"><colgroup><col style="width:28%"><col style="width:72%"></colgroup><tr><th>주제</th><th>권장</th></tr><tr><td><b>상시 vs 트리거 스트리밍</b></td><td>신선도가 몇 시간 · 하루 단위면 AvailableNow 트리거로 하루 몇 번 실행해 24시간 상시 실행을 피함</td></tr><tr><td><b>연속 실행 잡</b></td><td>상시 스트리밍에 권장. 실행 하나만 유지, 다음 실행까지 지연 60초 미만, 태스크 의존성 불가</td></tr><tr><td><b>서버리스 스트리밍</b></td><td>AvailableNow 같은 제한된 트리거만 지원(시간 기반 트리거 불가). 마이크로배치 크기는 maxFilesPerTrigger · maxBytesPerTrigger로 제한</td></tr><tr><td><b>일정 정리</b></td><td>all-purpose에서 짧은 간격으로 폴링하던 작업은 잡으로 옮기고, 겹치거나 불필요한 일정 · 큐에 쌓인 중복 실행을 점검</td></tr></table><table class="styled-table compact"><colgroup><col style="width:34%"><col style="width:66%"></colgroup><tr><th>보호 장치</th><th>내용</th></tr><tr><td>잡 Timeout</td><td>최대 완료 시간을 넘으면 Timed Out 처리</td></tr><tr><td>실행 시간 임계값 알림</td><td>잡 · 태스크 실행 시간이 임계값을 넘으면 알림(스트리밍 백로그 임계값도 가능)</td></tr><tr><td>서버리스 노트북 제한 시간</td><td>기본 2.5시간(9,000초), 관리자 변경 · 노트북별 재정의 가능</td></tr><tr><td>서버리스 rate limit · Beta</td><td>자동화 컴퓨트 객체에 크기를 지정해 Spark executor 오토스케일 상한, 총지출 상한은 아님</td></tr><tr><td>SQL 웨어하우스 제한 시간</td><td><code>statement_timeout</code>, 세션 > 웨어하우스 > 워크스페이스 순 우선</td></tr></table></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/jobs/continuous" target="_blank">Run jobs continuously</a> · <a href="https://docs.databricks.com/aws/en/jobs/notifications" target="_blank">Add notifications on a job</a> · <a href="https://docs.databricks.com/aws/en/compute/serverless/notebooks#serverless-overspend-protection" target="_blank">Serverless overspend protection</a> · <a href="https://docs.databricks.com/aws/en/compute/serverless/manage-serverless-compute" target="_blank">Manage serverless compute</a></div></div>
+<!-- ===== 27: 참고 문서: Part 3 ===== -->
+<div id="slide-27" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 3 · 컴퓨트 최적화</div><div class="page-num">27 / 38</div></div><div class="section-title">참고 문서: Part 3</div><div class="section-subtitle">AWS 문서 링크 · 같은 내용의 Azure 문서는 오른쪽 Azure 링크</div><div class="content-body"><div class="fit"><div class="ref-grid"><div class="ref-col"><h4>컴퓨트 선택 · 서버리스</h4><ul class="ref-list"><li><a href="https://docs.databricks.com/aws/en/jobs/run-serverless-jobs" target="_blank">Run jobs with serverless compute</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/jobs/run-serverless-jobs" target="_blank">Azure</a></span><span class="desc">서버리스 잡 · 지원 태스크</span></li><li><a href="https://docs.databricks.com/aws/en/compute/serverless/performance-modes" target="_blank">Performance modes for serverless</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/serverless/performance-modes" target="_blank">Azure</a></span><span class="desc">Performance-optimized와 Standard</span></li><li><a href="https://docs.databricks.com/aws/en/admin/system-tables/serverless-billing" target="_blank">Monitor the cost of serverless compute</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/system-tables/serverless-billing" target="_blank">Azure</a></span><span class="desc">서버리스 비용 쿼리</span></li><li><a href="https://docs.databricks.com/aws/en/compute/serverless/manage-serverless-compute" target="_blank">Manage serverless compute</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/serverless/manage-serverless-compute" target="_blank">Azure</a></span><span class="desc">컴퓨트 객체 · rate limit</span></li><li><a href="https://docs.databricks.com/aws/en/compute/serverless/notebooks" target="_blank">Serverless notebooks</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/serverless/notebooks" target="_blank">Azure</a></span><span class="desc">실행 제한 시간</span></li><li><a href="https://docs.databricks.com/aws/en/compute/photon" target="_blank">What is Photon?</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/photon" target="_blank">Azure</a></span><span class="desc">Photon 적용 판단</span></li><li><a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-types" target="_blank">SQL warehouse types</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/sql-warehouse/warehouse-types" target="_blank">Azure</a></span><span class="desc">유형별 기능 · 기동</span></li><li><a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior" target="_blank">SQL warehouse sizing and queuing</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/sql-warehouse/warehouse-behavior" target="_blank">Azure</a></span><span class="desc">사이징 · 확장 · 제한 시간</span></li></ul></div><div class="ref-col"><h4>클래식 구성 · 잡 운영</h4><ul class="ref-list"><li><a href="https://docs.databricks.com/aws/en/compute/cluster-config-best-practices" target="_blank">Classic compute configuration best practices</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/cluster-config-best-practices" target="_blank">Azure</a></span><span class="desc">사이징 · 예시 구성</span></li><li><a href="https://docs.databricks.com/aws/en/compute/configure" target="_blank">Compute configuration reference</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/configure" target="_blank">Azure</a></span><span class="desc">오토스케일 · 자동 종료 · 스팟</span></li><li><a href="https://docs.databricks.com/aws/en/compute/pool-best-practices" target="_blank">Pool best practices</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/pool-best-practices" target="_blank">Azure</a></span><span class="desc">풀 비용 설정 · 최대 용량</span></li><li><a href="https://docs.databricks.com/aws/en/compute/pools" target="_blank">Pool configuration reference</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/pools" target="_blank">Azure</a></span><span class="desc">풀 구성 항목</span></li><li><a href="https://docs.databricks.com/aws/en/jobs/configure-job" target="_blank">Configure and edit jobs</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/jobs/configure-job" target="_blank">Azure</a></span><span class="desc">큐잉 · 동시 실행 · Timeout</span></li><li><a href="https://docs.databricks.com/aws/en/jobs/continuous" target="_blank">Run jobs continuously</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/jobs/continuous" target="_blank">Azure</a></span><span class="desc">연속 실행 잡</span></li><li><a href="https://docs.databricks.com/aws/en/jobs/notifications" target="_blank">Add notifications on a job</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/jobs/notifications" target="_blank">Azure</a></span><span class="desc">실행 시간 임계값 알림</span></li><li><a href="https://docs.databricks.com/aws/en/ldp/auto-scaling" target="_blank">Lakeflow pipelines autoscaling</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/ldp/auto-scaling" target="_blank">Azure</a></span><span class="desc">Enhanced autoscaling</span></li></ul></div></div></div></div></div>
+<!-- ===== 28: Part 4 성능 최적화와 비용 ===== -->
+<div id="slide-28" class="slide section-divider"><div class="sd-num">04</div><div class="kicker">Part 4</div><div class="sd-title">성능 최적화와 비용</div><div class="sd-sub">덜 읽고, 덜 옮기고, 더 빨리 끝내면 비용이 줄어듭니다</div><div class="sd-page">28</div></div>
+<!-- ===== 29: 총비용 = 시간당 비용 × 실행 시간 ===== -->
+<div id="slide-29" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 4 · 성능 최적화와 비용</div><div class="page-num">29 / 38</div></div><div class="section-title">총비용 = 시간당 비용 × 실행 시간</div><div class="section-subtitle">시간당 단가가 높은 구성도 실행 시간이 충분히 줄면 전체 비용은 낮아질 수 있습니다</div><div class="content-body"><div class="fit"><div class="two-col"><div class="stack"><div class="formula">작업 1회 비용 = (시간당 DBU × DBU 단가 + 시간당 VM · 디스크 비용) × 실행 시간</div><ul class="clean-list"><li>Photon · 고사양 인스턴스 · 디스크 캐시는 시간당 비용을 올리지만 실행 시간을 줄입니다</li><li>실행 시간이 줄면 DBU뿐 아니라 클래식의 VM · 디스크 비용도 함께 줄어듭니다</li><li>서버리스는 VM 비용이 DBU에 포함되므로 실행당 DBU만 비교합니다</li><li>판단은 내 워크로드의 대표 실행으로 측정한 값으로 합니다</li></ul></div><div class="stack"><div class="code-title">비교 방법</div><table class="styled-table compact"><colgroup><col style="width:32%"><col style="width:68%"></colgroup><tr><th>단계</th><th>측정 값</th></tr><tr><td>1. 기준 실행</td><td>현재 구성으로 정기 실행 여러 번</td></tr><tr><td>2. 변경 실행</td><td>Photon · 인스턴스 · 모드만 바꿔 같은 일정으로 실행</td></tr><tr><td>3. Databricks 비용</td><td><code>system.billing.usage</code>의 실행당 DBU × list price(또는 cost 테이블)</td></tr><tr><td>4. 인프라 비용(클래식)</td><td>클라우드 청구서의 VM · 디스크 비용(기본 태그 ClusterId · JobId로 구분)</td></tr><tr><td>5. 판단</td><td>실행당 총비용과 완료 시각 요건을 함께 비교</td></tr></table><p class="note">문서는 Photon에 대해 정기 실행 잡은 더 빠른지뿐 아니라 더 싼지도 평가하라고 권합니다. 고정 비율의 절감 수치는 워크로드마다 달라 이 가이드에 싣지 않았습니다.</p></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices#evaluate-performance-optimized-query-engines" target="_blank">Evaluate performance-optimized query engines</a> · <a href="https://docs.databricks.com/aws/en/admin/account-settings/usage-detail-tags#default-tags" target="_blank">Default tags</a></div></div>
+<!-- ===== 30: 파일 레이아웃: 관리형 테이블과 Liquid Clustering ===== -->
+<div id="slide-30" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 4 · 성능 최적화와 비용</div><div class="page-num">30 / 38</div></div><div class="section-title">파일 레이아웃: 관리형 테이블 · 예측 최적화 · Liquid Clustering</div><div class="section-subtitle">읽는 데이터를 줄이는 것이 가장 큰 효과를 냅니다. 대부분은 플랫폼에 맡길 수 있습니다</div><div class="content-body"><div class="fit"><table class="styled-table "><colgroup><col style="width:26%"><col style="width:44%"><col style="width:30%"></colgroup><tr><th>권장</th><th>효과</th><th>기준일 상태 · 조건</th></tr><tr><td><b>Unity Catalog 관리형 테이블</b></td><td>파일 크기 자동 조정, 예측 최적화로 유지 관리 자동화</td><td>Delta Lake · Iceberg</td></tr><tr><td><b>예측 최적화</b></td><td>OPTIMIZE · VACUUM · ANALYZE · 전문 검색 인덱스 갱신을 필요한 테이블에만 자동 실행</td><td>기본 사용. 서버리스 잡 SKU로 과금, <code>system.storage.predictive_optimization_operations_history</code>로 확인</td></tr><tr><td><b>Liquid Clustering</b></td><td>파티셔닝 · ZORDER를 대체, 키를 바꿔도 기존 데이터 재작성 불필요, 데이터 스키핑 향상</td><td>Delta GA(DBR 15.4 LTS 이상), 모든 새 테이블에 권장</td></tr><tr><td><b>자동 Liquid Clustering</b></td><td>쿼리 패턴으로 클러스터링 키를 자동 선택</td><td>예측 최적화 필요</td></tr><tr><td><b>OPTIMIZE EXTENDED</b></td><td>클러스터링 키 추천 · 온디맨드 선택(PoC · 벤치마크용)</td><td>Beta(2026-12-07), Previews에서 켬</td></tr><tr><td><b>Deletion vectors</b></td><td>UPDATE · DELETE · MERGE 때 파일 전체 재작성 회피</td><td>Delta 테이블은 명시적으로 켬</td></tr></table><div class="insight">VACUUM 보존 기간은 <code>delta.deletedFileRetentionDuration</code>(기본 7일)으로 정해집니다. 타임 트래블을 길게 유지할수록 저장 비용이 늘어나므로, 예측 최적화를 켜기 전에 테이블별 보존 기간을 정합니다</div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/optimizations/" target="_blank">Optimization recommendations</a> · <a href="https://docs.databricks.com/aws/en/optimizations/predictive-optimization" target="_blank">Predictive optimization</a> · <a href="https://docs.databricks.com/aws/en/delta/clustering" target="_blank">Use liquid clustering for tables</a></div></div>
+<!-- ===== 31: Delta 유지 관리와 캐시 ===== -->
+<div id="slide-31" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 4 · 성능 최적화와 비용</div><div class="page-num">31 / 38</div></div><div class="section-title">Delta 유지 관리와 캐시</div><div class="section-subtitle">예측 최적화를 쓰지 않는 테이블(외부 테이블 등)은 아래 작업을 직접 운영합니다</div><div class="content-body"><div class="fit"><table class="styled-table "><colgroup><col style="width:26%"><col style="width:74%"></colgroup><tr><th>작업 · 기능</th><th>비용 관점 내용</th></tr><tr><td><b>OPTIMIZE</b></td><td>작은 파일을 합쳐 읽기 처리량 향상. 1TB를 넘는 테이블은 일정에 따라 실행 권장. 오래된 파일은 지우지 않음 → VACUUM 필요</td></tr><tr><td><b>VACUUM</b></td><td>더는 참조되지 않는 데이터 파일을 지워 클라우드 저장 비용 절감. 기본 보존 7일</td></tr><tr><td><b>파일 통계 · ANALYZE</b></td><td>외부 테이블은 스키마 앞쪽 32개 열에 파일 스키핑 통계를 기본 수집 → 필터에 자주 쓰는 열을 앞에 배치. 관리형 테이블은 예측 최적화가 자주 쓰는 열을 추가 수집</td></tr><tr><td><b>Optimized writes · Auto compaction</b></td><td>작은 파일 문제 완화. MERGE · UPDATE · DELETE에서는 항상 켜짐. OPTIMIZE를 완전히 대체하지는 않음</td></tr><tr><td><b>레거시 설정 정리</b></td><td>런타임 업그레이드 때 예전 Delta Spark 설정 · 테이블 속성을 지워야 새 최적화와 기본값이 적용됨</td></tr><tr><td><b>디스크 캐시</b></td><td>같은 Parquet · Delta 파일을 반복해서 읽을 때 노드 로컬 디스크에서 읽음. 지원 인스턴스 유형에서 자동 사용(옛 이름 Delta cache)</td></tr><tr><td><b>Spark 캐시 지양</b></td><td>Delta 테이블에 Spark 캐시를 쓰면 추가 필터의 데이터 스키핑을 잃고 갱신이 반영되지 않을 수 있음</td></tr></table></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/delta/best-practices" target="_blank">Best practices: Delta Lake</a> · <a href="https://docs.databricks.com/aws/en/delta/tune-file-size" target="_blank">Control data file size</a> · <a href="https://docs.databricks.com/aws/en/delta/data-skipping" target="_blank">Data skipping</a> · <a href="https://docs.databricks.com/aws/en/delta/vacuum" target="_blank">VACUUM</a> · <a href="https://docs.databricks.com/aws/en/optimizations/disk-cache" target="_blank">Disk cache</a></div></div>
+<!-- ===== 32: 코드 최적화 ===== -->
+<div id="slide-32" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 4 · 성능 최적화와 비용</div><div class="page-num">32 / 38</div></div><div class="section-title">코드 최적화</div><div class="section-subtitle">느리고 비싼 작업의 원인은 대개 필요 이상 읽기, 노드 간 셔플, 나쁜 실행 계획, 바뀌지 않은 파일 재작성입니다</div><div class="content-body"><div class="fit"><div class="two-col"><table class="styled-table compact"><colgroup><col style="width:22%"><col style="width:78%"></colgroup><tr><th>원인</th><th>대응</th></tr><tr><td>필요 이상 읽기</td><td>Liquid Clustering · 파일 통계로 데이터 스키핑, WHERE 조건으로 읽기(파티션 경로 직접 읽기 대신)</td></tr><tr><td>전체 재처리</td><td>증분 처리(Auto Loader, 스트리밍 테이블, AvailableNow, CDC)로 바뀐 데이터만 처리</td></tr><tr><td>셔플 · 조인</td><td>AQE가 실행 중 sort merge join을 broadcast hash join으로 바꾸고 작은 파티션을 합침. Photon은 hash join · 컬럼형 셔플 사용</td></tr><tr><td>스큐</td><td>AQE가 치우친 태스크를 나눠 처리(skew join)</td></tr><tr><td>스필 · OOM</td><td>Spark UI · 쿼리 프로필에서 스필 확인 후 메모리가 큰 인스턴스나 웨어하우스 크기 확대</td></tr><tr><td>UDF</td><td>내장 함수 · 고차 함수 우선(UDF보다 빠르고 Photon 대상)</td></tr><tr><td>MERGE 범위</td><td>매칭 조건에 알려진 제약(날짜 등)을 넣어 탐색 범위 축소</td></tr></table><div class="stack"><div class="card card-purple"><div class="card-label card-label-purple">설정은 기본값부터</div><ul><li><code>spark.executor.memory</code> · <code>spark.dynamicAllocation.*</code> 같은 하드코딩은 내장 최적화를 덮어써 낭비나 성능 저하로 이어질 수 있음</li><li>AQE는 기본 사용, 기본값이 맞지 않을 때만 조정</li><li>최신 Databricks Runtime(클래식은 최신 LTS) 사용</li></ul></div><div class="card card-blue"><div class="card-label card-label-blue">진단 도구</div><ul><li>클래식: Spark UI(병목 · 스필 · 스큐), 컴퓨트 Metrics</li><li>서버리스 · SQL 웨어하우스: 쿼리 프로필(Spark UI 없음)</li><li>설정을 바꾸기 전에 병목부터 찾습니다</li></ul></div></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/optimizations/" target="_blank">Optimization recommendations</a> · <a href="https://docs.databricks.com/aws/en/optimizations/aqe" target="_blank">Adaptive query execution</a> · <a href="https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/" target="_blank">Diagnose cost and performance issues using the Spark UI</a></div></div>
+<!-- ===== 33: Part 5 거버넌스와 실행 ===== -->
+<div id="slide-33" class="slide section-divider"><div class="sd-num">05</div><div class="kicker">Part 5</div><div class="sd-title">거버넌스와 실행</div><div class="sd-sub">좋은 기본값을 정책으로 제공하고, 측정하고, 점검을 반복합니다</div><div class="sd-page">33</div></div>
+<!-- ===== 34: 컴퓨트 정책 ===== -->
+<div id="slide-34" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 5 · 거버넌스와 실행</div><div class="page-num">34 / 38</div></div><div class="section-title">컴퓨트 정책</div><div class="section-subtitle">관리자가 만든 규칙 묶음으로 사용자 · 그룹이 만들 수 있는 컴퓨트를 제한하고 기본값을 제공합니다</div><div class="content-body"><div class="fit"><div class="two-col wide-left"><table class="styled-table compact"><colgroup><col style="width:38%"><col style="width:62%"></colgroup><tr><th>정책 속성 · 설정</th><th>비용 통제 용도</th></tr><tr><td><code>dbus_per_hour</code></td><td>드라이버 포함 시간당 최대 DBU를 range로 제한(컴퓨트 단위 비용 상한)</td></tr><tr><td>Max compute resources per user</td><td>사용자당 만들 수 있는 컴퓨트 수 제한(<code>dbus_per_hour</code>는 컴퓨트 하나 기준이므로 함께 설정)</td></tr><tr><td><code>cluster_type</code></td><td>all-purpose · job 중 허용 유형 지정(잡 전용 정책)</td></tr><tr><td><code>autotermination_minutes</code></td><td>자동 종료 기본값 · 범위 지정(0은 자동 종료 없음)</td></tr><tr><td><code>node_type_id</code></td><td>허용 인스턴스 유형을 목록 · 정규식으로 제한(GPU 등 고가 유형 차단)</td></tr><tr><td><code>autoscale.min_workers</code> · <code>max_workers</code></td><td>오토스케일 사용과 워커 수 범위</td></tr><tr><td><code>custom_tags.*</code></td><td>비용 배분 태그 값 강제</td></tr><tr><td><code>runtime_engine</code></td><td>Photon 사용 여부 고정</td></tr></table><div class="stack"><div class="card card-accent"><div class="card-label">운영 방법</div><ul><li>정책 패밀리(Personal Compute 등 Databricks 제공 템플릿)에서 시작해 규칙을 추가 · 재정의</li><li>Small · Medium · Large 같은 표준 크기 정책을 만들어 사이징 표준화</li><li>정책에 라이브러리를 넣어 init script 대신 사용</li><li>서버리스 노트북 · 잡 · 파이프라인은 사용량 정책(태그), 서버리스 컴퓨트 객체 권한, rate limit(Beta)으로 관리(Lakebase용 서버리스 컴퓨트 정책은 Private Preview)</li></ul></div><p class="note">정책으로 넣은 태그 키가 Databricks 기본 태그 키와 겹치면 자동으로 <code>x_</code> 접두어가 붙지 않고 컴퓨트 생성이 실패합니다.</p></div></div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/admin/clusters/policies" target="_blank">Create and manage classic compute policies</a> · <a href="https://docs.databricks.com/aws/en/admin/clusters/policy-definition" target="_blank">Compute policy reference</a> · <a href="https://www.databricks.com/blog/chaos-control-cost-maturity-journey-databricks" target="_blank">Blog: A Cost Maturity Journey</a></div></div>
+<!-- ===== 35: 비용 최적화 체크리스트 ===== -->
+<div id="slide-35" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 5 · 거버넌스와 실행</div><div class="page-num">35 / 38</div></div><div class="section-title">비용 최적화 체크리스트</div><div class="section-subtitle">분기마다 또는 비용이 급증했을 때 다시 점검합니다</div><div class="content-body"><div class="fit"><div class="check-grid four"><div class="check-cat"><h4>컴퓨트 선택 · 거버넌스</h4><ul><li>예약 작업은 job compute · 서버리스 잡</li><li>SQL은 서버리스 SQL 웨어하우스</li><li>새 워크로드는 서버리스 우선 검토</li><li>배치 서버리스 잡은 Standard 모드 검토</li><li>Photon은 실행당 비용으로 판단</li><li>컴퓨트 정책 · 사용자당 한도</li></ul></div><div class="check-cat"><h4>가시성 · 통제</h4><ul><li>태그 체계(사업 단위 · 프로젝트 · 환경)</li><li>서버리스 사용량 정책 부여</li><li>태그 필터 예산 + 알림</li><li>사용량 대시보드 · Governance Hub</li><li>시스템 테이블 접근 권한 · 보존 기간</li><li>월간 비용 보고 · 정기 점검</li></ul></div><div class="check-cat"><h4>인스턴스 · 클러스터</h4><ul><li>오토스케일 · 자동 종료 설정</li><li>고정 크기 · 과한 최소 워커 정리</li><li>스팟(워커) · AWS Fleet</li><li>최신 세대 · 알맞은 계열</li><li>풀 Min Idle 0 · 최대 용량</li><li>단일 노드 활용 · 최신 LTS</li></ul></div><div class="check-cat"><h4>성능 · 데이터</h4><ul><li>Unity Catalog 관리형 테이블</li><li>예측 최적화 사용 확인</li><li>Liquid Clustering(자동 포함)</li><li>VACUUM 보존 기간 결정</li><li>증분 처리 · AvailableNow</li><li>셔플 · 스필 · 스큐 · UDF 점검</li></ul></div></div><div class="insight">점검할 항목을 시스템 테이블 쿼리 · 대시보드로 만들어 두면 같은 점검을 매번 반복할 수 있습니다. 문서는 태그를 적용 · 정리하는 정기 잡을 만들고 변경을 감사 로그로 남기기를 권합니다</div></div></div><div class="src">출처: <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices#manage-costs-to-align-usage-with-organizational-needs" target="_blank">Manage costs to align usage with organizational needs</a></div></div>
+<!-- ===== 36: 비용 관리 성숙도 4단계 ===== -->
+<div id="slide-36" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 5 · 거버넌스와 실행</div><div class="page-num">36 / 38</div></div><div class="section-title">비용 관리 성숙도 4단계</div><div class="section-subtitle">Databricks 블로그의 Crawl · Walk · Run 흐름: 귀속 → 보고 → 통제 → 최적화</div><div class="content-body"><div class="fit"><div class="flow-horizontal"><div class="flow-box"><div class="step-n">1</div><h4>비용 귀속</h4><p>태그 명명 규칙, 서버리스 사용량 정책, 모든 사용자에게 정책 1개 이상</p></div><div class="flow-arrow">&#x2192;</div><div class="flow-box"><div class="step-n">2</div><h4>비용 보고</h4><p><code>system.billing.usage</code> 기반 대시보드, 잡 · SQL · 서빙 비용 대시보드, 예산 알림</p></div><div class="flow-arrow">&#x2192;</div><div class="flow-box"><div class="step-n">3</div><h4>비용 통제</h4><p>컴퓨트 정책(<code>dbus_per_hour</code>, 사용자당 최대 컴퓨트 수, 유형 제한), Terraform · Declarative Automation Bundles로 일관 적용</p></div><div class="flow-arrow">&#x2192;</div><div class="flow-box"><div class="step-n">4</div><h4>비용 최적화</h4><p>이 가이드 Part 3 · 4의 최적화 항목을 우선순위대로 적용하고 효과를 측정</p></div></div><table class="styled-table compact"><colgroup><col style="width:14%"><col style="width:36%"><col style="width:50%"></colgroup><tr><th>단계</th><th>질문</th><th>확인 지표 예</th></tr><tr><td>귀속</td><td>누가, 어느 프로젝트에 쓰는가</td><td>태그가 붙은 지출 비율(Governance Hub Tagged spend)</td></tr><tr><td>보고</td><td>어디에 가장 많이 쓰는가, 추세는</td><td>제품 · 워크스페이스 · 리소스별 상위 지출, 비용 예측</td></tr><tr><td>통제</td><td>정해진 범위 안에서 쓰는가</td><td>예산 임계값 초과 수, 정책 미적용 컴퓨트 수</td></tr><tr><td>최적화</td><td>같은 일을 더 적은 비용으로 하는가</td><td>잡별 실행당 DBU, all-purpose에서 도는 예약 작업 수</td></tr></table></div></div><div class="src">출처: <a href="https://www.databricks.com/blog/chaos-control-cost-maturity-journey-databricks" target="_blank">From Chaos to Control: A Cost Maturity Journey with Databricks (2025-07-24)</a> · <a href="https://docs.databricks.com/aws/en/admin/governance-hub/cost" target="_blank">Governance Hub: Cost overview</a></div></div>
+<!-- ===== 37: 참고 문서: Part 4 · 5 ===== -->
+<div id="slide-37" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>Part 5 · 거버넌스와 실행</div><div class="page-num">37 / 38</div></div><div class="section-title">참고 문서: Part 4 · 5</div><div class="section-subtitle">AWS 문서 링크 · 같은 내용의 Azure 문서는 오른쪽 Azure 링크</div><div class="content-body"><div class="fit"><div class="ref-grid"><div class="ref-col"><h4>Part 4 · 성능 최적화와 비용</h4><ul class="ref-list"><li><a href="https://docs.databricks.com/aws/en/optimizations/" target="_blank">Optimization recommendations</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/optimizations/" target="_blank">Azure</a></span><span class="desc">자동 · 설정형 최적화 전체</span></li><li><a href="https://docs.databricks.com/aws/en/optimizations/predictive-optimization" target="_blank">Predictive optimization</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/optimizations/predictive-optimization" target="_blank">Azure</a></span><span class="desc">자동 유지 관리 · 과금</span></li><li><a href="https://docs.databricks.com/aws/en/delta/clustering" target="_blank">Use liquid clustering for tables</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/delta/clustering" target="_blank">Azure</a></span><span class="desc">Liquid · 자동 클러스터링</span></li><li><a href="https://docs.databricks.com/aws/en/delta/best-practices" target="_blank">Best practices: Delta Lake</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/delta/best-practices" target="_blank">Azure</a></span><span class="desc">압축 · 캐시 · MERGE</span></li><li><a href="https://docs.databricks.com/aws/en/delta/tune-file-size" target="_blank">Control data file size</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/delta/tune-file-size" target="_blank">Azure</a></span><span class="desc">Optimized writes · Auto compaction</span></li><li><a href="https://docs.databricks.com/aws/en/delta/data-skipping" target="_blank">Data skipping</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/delta/data-skipping" target="_blank">Azure</a></span><span class="desc">파일 통계 수집 열</span></li><li><a href="https://docs.databricks.com/aws/en/optimizations/aqe" target="_blank">Adaptive query execution</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/optimizations/aqe" target="_blank">Azure</a></span><span class="desc">조인 · 파티션 · 스큐 자동 처리</span></li><li><a href="https://www.databricks.com/discover/pages/optimize-data-workloads-guide" target="_blank">Comprehensive guide to optimize workloads</a><span class="desc">Databricks · Spark · Delta 최적화 가이드</span></li></ul></div><div class="ref-col"><h4>Part 5 · 거버넌스와 실행</h4><ul class="ref-list"><li><a href="https://docs.databricks.com/aws/en/admin/clusters/policies" target="_blank">Create and manage classic compute policies</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/clusters/policies" target="_blank">Azure</a></span><span class="desc">정책 생성 · 정책 패밀리</span></li><li><a href="https://docs.databricks.com/aws/en/admin/clusters/policy-definition" target="_blank">Compute policy reference</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/clusters/policy-definition" target="_blank">Azure</a></span><span class="desc">정책 속성 · 예시</span></li><li><a href="https://docs.databricks.com/aws/en/admin/usage/" target="_blank">Cost management tools on Databricks</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/admin/usage/" target="_blank">Azure</a></span><span class="desc">비용 관리 기능 모음</span></li><li><a href="https://www.databricks.com/blog/chaos-control-cost-maturity-journey-databricks" target="_blank">Blog: A Cost Maturity Journey</a><span class="desc">귀속 · 보고 · 통제 · 최적화</span></li><li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november" target="_blank">Release notes 2026-11</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/release-notes/product/2026/november" target="_blank">Azure</a></span><span class="desc">예산 · 보존 기간 · rate limit 변경</span></li><li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december" target="_blank">Release notes 2026-12</a> <span class="az"><a href="https://learn.microsoft.com/en-us/azure/databricks/release-notes/product/2026/december" target="_blank">Azure</a></span><span class="desc">cost · attributed_cost 테이블</span></li></ul></div></div></div></div></div>
+<!-- ===== 38: SQL Warehouse 가격 시뮬레이터 ===== -->
+<div id="slide-38" class="slide"><div class="slide-header"><div class="logo"><span class="dot"></span>참고 툴</div><div class="page-num">38 / 38</div></div><div class="section-title">참고 툴 · SQL Warehouse 가격 시뮬레이터</div><div class="section-subtitle">DBU 단가만 보면 Classic이 싸 보이는 착시를 피하려면 클라우드 인프라 비용까지 더해서 비교합니다</div><div class="content-body"><div class="fit"><div class="two-col"><div class="stack"><div class="code-title">비교 구조(금액은 노트북에서 계산)</div><div class="tco-block"><div class="tco-col"><div class="tco-bar"><div class="tco-seg dbu" style="height:150px;">DBU</div><div class="tco-seg vm" style="height:80px;">VM + 디스크</div></div><div class="tco-label">Pro · 온디맨드</div></div><div class="tco-col"><div class="tco-bar"><div class="tco-seg dbu" style="height:150px;">DBU</div><div class="tco-seg vm" style="height:44px;">VM + 디스크</div></div><div class="tco-label">Pro · 스팟</div></div><div class="tco-col"><div class="tco-bar"><div class="tco-seg dbu" style="height:200px;">DBU(VM 포함)</div></div><div class="tco-label">Serverless</div></div></div><p class="note" style="text-align:center;">막대 높이는 구조를 보여 주기 위한 그림이며 실제 금액 비율이 아닙니다</p></div><div class="card card-accent"><div class="card-label">노트북으로 직접 계산</div><ul><li>Classic / Pro / Serverless 비용을 <strong>Databricks(DBU)</strong>와 <strong>클라우드 인프라(VM + 디스크)</strong>로 나눠 비교</li><li><strong>AWS 서울 · Azure Korea Central</strong> 지원(워크스페이스로 자동 판별). Azure는 스팟이 없어 Pro가 Serverless보다 약 17% 높습니다(툴 계산 기준)</li><li>단가는 <code>system.billing.list_prices</code>와 클라우드 공개 가격 API에서 실시간 조회(폐쇄망이면 내장 점검값)</li><li><code>system.billing.usage</code>로 기존 웨어하우스의 실제 비용과 전환 시 비용 비교</li></ul><p style="margin-top:6px;"><a href="https://github.com/myPlatforms/databricks-cost-optimization/tree/main/tools/sql-warehouse-price-simulator" target="_blank"><strong>GitHub에서 노트북 보기 &#x2192;</strong></a></p><p class="note">참고용 툴입니다. 견적 · 청구 금액을 보장하지 않으며 계약 단가 · 약정 할인은 반영하지 않습니다.</p></div></div></div></div></div>
 
 <!-- Navigation -->
 <div class="nav-bar">
   <button class="nav-btn" onclick="prevSlide()">&#x25C0;&nbsp; 이전</button>
-  <span class="nav-progress" id="progress">1 / 10</span>
+  <span class="nav-progress" id="progress">1 / 38</span>
   <button class="nav-btn" onclick="nextSlide()">다음 &nbsp;&#x25B6;</button>
 </div>
 
 <script>
   let current = 1;
-  const total = 10;
+  const total = 38;
+  const W = 1280, H = 720;
 
+  function fit() {
+    const k = Math.min((window.innerWidth - 32) / W, (window.innerHeight - 52 - 24) / H);
+    document.querySelectorAll('.slide').forEach(function(s) {
+      s.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+    });
+  }
   function showSlide(n) {
     document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
     document.getElementById('slide-' + n).classList.add('active');
     document.getElementById('progress').textContent = n + ' / ' + total;
     current = n;
     updateTOC();
+    history.replaceState(null, '', '#' + n);
   }
   function nextSlide() { if (current < total) showSlide(current + 1); }
   function prevSlide() { if (current > 1) showSlide(current - 1); }
@@ -483,10 +471,38 @@
   }
 
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); nextSlide(); }
-    if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'Home') { showSlide(1); }
+    if (e.key === 'End') { showSlide(total); }
     if (e.key === 'Escape') { closeTOC(); }
   });
+  function fillSlides() {
+    document.querySelectorAll('.slide').forEach(function(s) {
+      var cb = s.querySelector('.content-body'), f = cb && cb.querySelector('.fit');
+      if (!f) return;
+      var shown = s.classList.contains('active');
+      if (!shown) { s.style.display = 'flex'; s.style.visibility = 'hidden'; }
+      f.style.zoom = 1;
+      var avail = cb.clientHeight, need = f.offsetHeight;
+      var z = Math.min(1.2, avail / need);
+      for (var t = 0; t < 30 && z > 0.6; t++) {
+        f.style.zoom = z;
+        var wide = false; f.querySelectorAll('pre, table').forEach(function(e) { if (e.scrollWidth > e.clientWidth + 1) wide = true; });
+        if (f.offsetHeight * z <= avail + 0.5 && !wide) break;
+        z -= 0.02;
+      }
+      if (!shown) { s.style.display = ''; s.style.visibility = ''; }
+    });
+    document.body.classList.add('filled');
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('beforeprint', function() { document.querySelectorAll('.slide').forEach(s => s.style.transform = ''); });
+  window.addEventListener('afterprint', fit);
+  fit();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fillSlides);
+  var h = parseInt(location.hash.slice(1));
+  if (h >= 1 && h <= total) showSlide(h);
 </script>
 </body>
 </html>
