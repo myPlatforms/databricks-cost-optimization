@@ -8,7 +8,7 @@ Databricks 비용 최적화 가이드(HTML 슬라이드)와 참고 툴을 모아
 
 ## 내용
 
-**비용 최적화 가이드** (`index.html`, 38장): AWS · Azure 공통 내용 중심이며, 클라우드별로 다른 부분은 나누어 표기합니다. 단가는 클라우드 · 리전 · Edition · 계약에 따라 다르므로 금액 대신 [공식 가격 페이지](https://www.databricks.com/product/pricing)를 안내합니다.
+**비용 최적화 가이드** (`index.html`, 본문 38장 + 마무리 1장): AWS · Azure 공통 내용 중심이며, 클라우드별로 다른 부분은 나누어 표기합니다. 단가는 클라우드 · 리전 · Edition · 계약에 따라 다르므로 금액 대신 [공식 가격 페이지](https://www.databricks.com/product/pricing)를 안내합니다.
 
 | Part | 주제 | 주요 내용 |
 |---|---|---|
@@ -26,13 +26,13 @@ Databricks 비용 최적화 가이드(HTML 슬라이드)와 참고 툴을 모아
 
 ## 참고 툴
 
-페이지 오른쪽 위 **참고 툴** 버튼과 목차의 "참고 툴" 그룹에서도 열 수 있습니다.
+가이드의 마지막 본문 장(목차의 "참고 툴 · SQL Warehouse 가격 시뮬레이터")에서도 열 수 있습니다.
 
 | 툴 | 설명 | 형식 | 대상 |
 |---|---|---|---|
 | [SQL Warehouse 가격 시뮬레이터](tools/sql-warehouse-price-simulator/) | Classic / Pro / Serverless 비용을 Databricks(DBU)와 클라우드 인프라(VM + 디스크)로 나눠 비교. 통합 버전 + AWS 전용 버전(`_AWS`) | Databricks 노트북 | AWS 서울 · Azure Korea Central |
 
-새 툴은 `tools/<툴 이름>/` 폴더에 README와 함께 추가하고, 이 표와 페이지의 "참고 툴" 그룹에 등록합니다.
+새 툴은 `tools/<툴 이름>/` 폴더에 README와 함께 추가하고, 이 표와 가이드의 "참고 툴" 장에 등록합니다.
 
 ## 로컬 미리보기
 
@@ -40,4 +40,4 @@ Databricks 비용 최적화 가이드(HTML 슬라이드)와 참고 툴을 모아
 open index.html
 ```
 
-단일 정적 HTML(self-contained)이라 빌드 스텝이 없습니다. 슬라이드는 1280×720 고정 크기이며 화면 크기에 맞춰 축소 · 확대되고, 인쇄(PDF 저장) 시 한 장씩 같은 크기로 출력됩니다. 키보드 ← → 로 이동하고, 주소 끝에 `#번호`를 붙이면 해당 장이 바로 열립니다. `main` 브랜치 루트에서 GitHub Pages가 직접 서빙합니다.
+단일 정적 HTML(self-contained)이라 빌드 스텝이 없습니다. 슬라이드는 1280×720 고정 크기이며 화면 크기에 맞춰 축소 · 확대되고, 인쇄(PDF 저장) 시 한 장씩 같은 크기로 출력됩니다. 키보드 ← → 로 이동하고, T로 목차를 열며, 주소 끝에 `#번호`를 붙이면 해당 장이 바로 열립니다. `main` 브랜치 루트에서 GitHub Pages가 직접 서빙합니다.
